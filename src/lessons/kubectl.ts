@@ -32,11 +32,9 @@ const MISSIONS = [
 export const kubectl: Lesson = {
   id: 'kubectl',
   title: 'kubectl: talking to the cluster',
-  section: 'Foundations',
-  num: '04',
   render(root) {
     root.innerHTML = `
-      <span class="eyebrow">Lesson 04 · Foundations</span>
+      <span class="eyebrow">Core concepts</span>
       <h1><span class="grad-text">kubectl</span>: talking to the cluster</h1>
       <p class="lead">To interact with a cluster you need a CLI. It's called <code>kubectl</code> (say "kube-control",
       "kube-C-T-L" or "kube-cuddle", all are fine). Every <code>kubectl</code> command is really just an HTTPS request to the

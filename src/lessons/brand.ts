@@ -12,8 +12,6 @@ const COLORS = [
 export const brand: Lesson = {
   id: 'brand',
   title: 'Brand kit',
-  section: 'Meta',
-  num: '★',
   render(root) {
     root.innerHTML = `
       <span class="eyebrow">Brand kit</span>

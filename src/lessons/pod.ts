@@ -26,11 +26,9 @@ const PRESETS: Record<string, PodCtr> = {
 export const pod: Lesson = {
   id: 'pod',
   title: 'The Pod',
-  section: 'Foundations',
-  num: '02',
   render(root) {
     root.innerHTML = `
-      <span class="eyebrow">Lesson 02 · Foundations</span>
+      <span class="eyebrow">Core concepts</span>
       <h1>The <span class="grad-text">Pod</span></h1>
       <p class="lead">Kubernetes never runs a bare container. The smallest thing it runs is a <strong>Pod</strong>: a
       small wrapper around one or more containers that should live and die together.</p>

@@ -11,11 +11,9 @@ const IMAGES = [
 export const intro: Lesson = {
   id: 'intro',
   title: 'Why Kubernetes?',
-  section: 'Foundations',
-  num: '01',
   render(root) {
     root.innerHTML = `
-      <span class="eyebrow">Lesson 01 · Foundations</span>
+      <span class="eyebrow">Getting started</span>
       <h1>From containers to <span class="grad-text">Kubernetes</span></h1>
       <p class="lead">Before we touch Kubernetes, let's look at the thing it manages: the container. Containers are
       incredibly useful. They're also not enough on their own, and that gap is why Kubernetes exists.</p>

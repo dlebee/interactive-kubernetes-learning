@@ -7,11 +7,9 @@ const POD_NAMES = ['web', 'api', 'cache', 'worker', 'auth', 'search', 'billing',
 export const cluster: Lesson = {
   id: 'cluster',
   title: 'The Cluster',
-  section: 'Foundations',
-  num: '03',
   render(root) {
     root.innerHTML = `
-      <span class="eyebrow">Lesson 03 · Foundations</span>
+      <span class="eyebrow">Core concepts</span>
       <h1>The <span class="grad-text">Cluster</span></h1>
       <p class="lead">Pods have to run somewhere. In Kubernetes that "somewhere" is a <strong>cluster</strong>: a group
       of machines that Kubernetes treats as one big pool of compute.</p>

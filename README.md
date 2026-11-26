@@ -39,7 +39,8 @@ under `/<repo>/` without extra config.
 src/
   main.ts            app shell: sidebar, hamburger nav, hash router, progress
   style.css          brand tokens + components
-  lessons/           one file per lesson; register new ones in lessons/index.ts
+  config.ts          site name, tagline, repo link
+  lessons/           one file per lesson; the sidebar tree lives in lessons/index.ts
   sim/cluster.ts     tiny simulated cluster (nodes, scheduler, bare pods)
   ui/dom.ts          small DOM helpers
 BRAND.md             brand kit: name, logo, colors, type, voice, lesson anatomy
