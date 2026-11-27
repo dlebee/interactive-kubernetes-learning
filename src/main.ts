@@ -1,7 +1,7 @@
 import './style.css'
 import { nav, lessons, styleGuidePage, homePage } from './lessons/index.ts'
 import type { Lesson, NavItem } from './lessons/types.ts'
-import { SITE_NAME, AUTHOR, REPO_URL } from './config.ts'
+import { SITE_NAME, AUTHOR, AUTHOR_URL, REPO_URL, GITHUB_ICON } from './config.ts'
 
 const logo = `${import.meta.env.BASE_URL}logo.svg`
 
@@ -16,14 +16,18 @@ app.innerHTML = `
     </header>
 
     <aside class="sidebar" aria-label="Course navigation">
-      <a class="brand" href="#/">
-        <img src="${logo}" alt="" />
-        <span><span class="brand-name">${SITE_NAME}</span><span class="brand-tag">by ${AUTHOR}</span></span>
-      </a>
+      <div class="brand">
+        <a href="#/" tabindex="-1" aria-hidden="true"><img src="${logo}" alt="" /></a>
+        <span>
+          <a class="brand-name" href="#/">${SITE_NAME}</a>
+          <span class="brand-tag">by <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a>
+            <a class="gh-link" href="${REPO_URL}" target="_blank" rel="noopener" title="Contribute on GitHub" aria-label="Contribute on GitHub">${GITHUB_ICON}</a></span>
+        </span>
+      </div>
       <nav class="nav"></nav>
       <div class="sidebar-footer">
         <a href="#/style-guide">Style guide</a>
-        <a href="${REPO_URL}" target="_blank" rel="noopener">Open source on GitHub ↗</a>
+        <a href="${REPO_URL}" target="_blank" rel="noopener">${GITHUB_ICON} Contribute on GitHub ↗</a>
       </div>
     </aside>
     <div class="backdrop"></div>

@@ -1,5 +1,5 @@
 import type { Lesson } from './types.ts'
-import { SITE_NAME, AUTHOR, REPO_URL } from '../config.ts'
+import { SITE_NAME, AUTHOR, AUTHOR_URL, REPO_URL, GITHUB_ICON } from '../config.ts'
 
 export const home: Lesson = {
   id: 'home',
@@ -24,8 +24,8 @@ export const home: Lesson = {
         a little friend that watches your clusters while you learn.</span>
       </p>
 
-      <p style="color:var(--text-muted);font-size:.9rem;margin-top:1rem">By ${AUTHOR} ·
-      <a href="${REPO_URL}" target="_blank" rel="noopener">open source on GitHub</a></p>
+      <p style="color:var(--text-muted);font-size:.9rem;margin-top:1rem">By <a href="${AUTHOR_URL}" target="_blank" rel="noopener">${AUTHOR}</a> ·
+      <a href="${REPO_URL}" target="_blank" rel="noopener">${GITHUB_ICON} open source on GitHub</a>, contributions welcome</p>
     `
   },
 }

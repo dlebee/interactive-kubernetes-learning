@@ -168,6 +168,31 @@ button {
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
+.brand a {
+  color: inherit;
+  text-decoration: none;
+}
+.brand > a {
+  display: flex;
+}
+.brand-tag a {
+  color: var(--text-muted);
+}
+.brand-tag a:hover {
+  color: var(--helm-blue);
+}
+.gh-link {
+  display: inline-flex;
+  vertical-align: -0.15em;
+  margin-left: 0.3rem;
+  font-size: 0.95rem;
+}
+.gh-icon {
+  vertical-align: -0.125em;
+}
+.brand-name {
+  display: block;
+}
 .brand-tag {
   display: block;
   font-size: 0.72rem;
