@@ -185,6 +185,11 @@ $ kubectl cp ./index.html team-a/web-7d9f8c6b5-x2k4p:/usr/share/nginx/html/index
       <h2 id="in-debug"><span class="step">4</span>debug</h2>
       ${cmd('in-debug-cmd', 'When the image has no shell', 'Many images are minimal, with no <code>sh</code> to exec into. <code>kubectl debug</code> adds a temporary container with your tools, sharing the Pod\'s processes and network.',
         `$ kubectl debug -it web-7d9f8c6b5-x2k4p --image=busybox:1.36 --target=web`, true)}
+      ${cmd('in-debug-copy', 'When it crashes too fast to look at', 'A Pod in CrashLoopBackOff never stays up long enough. <code>--copy-to</code> starts a copy of it with a shell instead of the app, so you can check its files and settings. Delete the copy when you\'re done.',
+        `$ kubectl debug web-7d9f8c6b5-x2k4p -it --copy-to=web-debug --container=web -- sh
+/ # env | grep DATABASE
+/ # exit
+$ kubectl delete pod web-debug`, true)}
       <p>See ${A('https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/', 'debugging running Pods')}.</p>
     `
     return pfAnim($(root, '#lab-pf'))
@@ -368,6 +373,12 @@ export const cliTroubleshoot: Lesson = {
         <li><code>kubectl describe pod &lt;name&gt;</code>: read the <strong>Events</strong> at the bottom.</li>
         <li><code>kubectl logs &lt;name&gt; --previous</code>: what did the app say before it died?</li>
       </ol>
+      <p>Still stuck? Look from inside. Minimal images often have no shell to <code>exec</code> into, so
+      <a href="#/cli-inside#in-debug"><code>kubectl debug</code></a> adds a temporary container with your own tools,
+      next to the app:</p>
+      <pre class="code">$ kubectl debug -it web-7d9f8c6b5-x2k4p --image=busybox:1.36 --target=web
+/ # wget -qO- localhost:8080/healthz
+/ # nslookup db</pre>
 
       <h2 id="ts-statuses"><span class="step">2</span>Status by status</h2>
       ${fix('ts-pending', 'Pending', 'No node can take the Pod, so it was never started.', 'kubectl describe pod web-7d9f8c6b5-x2k4p',
@@ -395,6 +406,7 @@ Error: DATABASE_URL is not set`,
         [
           'The app itself fails at startup: missing setting, wrong config. The <code>--previous</code> logs say why.',
           'A liveness probe killing a slow starter: add a startup probe (<a href="#/probes#pr-slow">Probes</a>).',
+          'Logs say nothing useful? Start a copy of the Pod with a shell instead of the app, and look around: <code>kubectl debug web-7d9f8c6b5-x2k4p -it --copy-to=web-debug --container=web -- sh</code>. Delete <code>web-debug</code> when you\'re done (<a href="#/cli-inside#in-debug">debug</a>).',
         ])}
       ${fix('ts-oom', 'OOMKilled', 'The container used more memory than its limit, and was killed.', 'kubectl describe pod web-7d9f8c6b5-x2k4p',
         `    Last State:     Terminated
