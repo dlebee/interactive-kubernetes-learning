@@ -37,7 +37,11 @@ spec:
 
       <h2 id="pod-env"><span class="step">2</span>Environment variables</h2>
       <p>Just like with Docker, you can pass environment variables to a container. Same image, different settings:</p>
-      <pre>spec:
+      <pre>apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+spec:
   containers:
     - name: web
       image: nginx:1.27
@@ -81,7 +85,11 @@ spec:
       </section>
 
       <p>The Pod lists both containers:</p>
-      <pre>spec:
+      <pre>apiVersion: v1
+kind: Pod
+metadata:
+  name: team-docs
+spec:
   containers:
     - name: website
       image: nginx:1.27   <span class="cm"># static files, no login code, port 80</span>
@@ -116,6 +124,7 @@ spec:
         You want something that keeps saying <em>"there should be a web Pod"</em> and recreates it when it
         disappears.
       </div>
+      <p>That something is called a Deployment. But first: labels, which is how it finds its Pods.</p>
     `
     const a = sidecarAnim($(root, '#lab-sidecar'))
     const b = barePodAnim($(root, '#lab-bare'))

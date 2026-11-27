@@ -3,7 +3,7 @@ import { nav, lessons, styleGuidePage, homePage } from './lessons/index.ts'
 import type { Lesson, NavItem } from './lessons/types.ts'
 import { SITE_NAME, AUTHOR, REPO_URL } from './config.ts'
 
-const logo = `${import.meta.env.BASE_URL}favicon.svg`
+const logo = `${import.meta.env.BASE_URL}logo.svg`
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 app.innerHTML = `
@@ -50,7 +50,9 @@ function navItems(items: NavItem[], activeId: string): string {
     .map((i) => {
       const link = i.lesson
         ? `<a href="#/${i.lesson.id}" class="${i.lesson.id === activeId ? 'active' : ''}">${i.title}</a>`
-        : `<span class="planned" title="Coming soon">${i.title}</span>`
+        : i.children
+          ? `<span class="nav-label">${i.title}</span>` // a group of lessons, not a page itself
+          : `<span class="planned" title="Coming soon">${i.title}</span>`
       return `<li>${link}${i.children ? navItems(i.children, activeId) : ''}</li>`
     })
     .join('')}</ul>`
@@ -78,18 +80,25 @@ function pager(lesson: Lesson): string {
 let cleanup: void | (() => void)
 
 function route() {
-  const id = location.hash.replace(/^#\/?/, '') || homePage.id
+  // "#/page" or "#/page#section"
+  const [id = '', section] = location.hash.replace(/^#\/?/, '').split('#')
   const lesson = id === styleGuidePage.id ? styleGuidePage : (lessons.find((l) => l.id === id) ?? homePage)
+  const samePage = article.dataset.page === lesson.id
 
-  if (typeof cleanup === 'function') cleanup()
-  article.innerHTML = ''
-  cleanup = lesson.render(article)
-  article.insertAdjacentHTML('beforeend', pager(lesson))
+  if (!samePage) {
+    if (typeof cleanup === 'function') cleanup()
+    article.innerHTML = ''
+    cleanup = lesson.render(article)
+    article.dataset.page = lesson.id
+    article.insertAdjacentHTML('beforeend', pager(lesson))
+  }
 
   renderNav(lesson.id)
   document.title = lesson === homePage ? SITE_NAME : `${lesson.title} · ${SITE_NAME}`
   setNavOpen(false)
-  window.scrollTo({ top: 0 })
+  const target = section && document.getElementById(section)
+  if (target) target.scrollIntoView({ block: 'start' })
+  else if (!samePage) window.scrollTo({ top: 0 })
 }
 
 // The router owns "#/page" links. Plain "#section" links scroll within the current page instead.

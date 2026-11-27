@@ -1,12 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Interactive Kubernetes Learning</title>
   <defs>
-    <linearGradient id="g" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+    <linearGradient id="o8head" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
       <stop stop-color="#4F7CFF"/>
       <stop offset="1" stop-color="#7C5CFF"/>
     </linearGradient>
   </defs>
-  <path d="M32 5 55.4 18.5v27L32 59 8.6 45.5v-27Z" fill="url(#g)" stroke="#0B1020" stroke-width="0" stroke-linejoin="round"/>
-  <rect x="19" y="21" width="11" height="11" rx="3" fill="#fff"/>
-  <rect x="34" y="21" width="11" height="11" rx="3" fill="#fff" fill-opacity=".7"/>
-  <rect x="26.5" y="35" width="11" height="11" rx="3" fill="#2DD4BF"/>
+  <g transform="translate(32 32) scale(1.12) translate(-32 -38)">
+    <!-- Head: the cluster -->
+    <path d="M54 38 43 57.05H21L10 38l11-19.05h22Z" fill="url(#o8head)" stroke="url(#o8head)" stroke-width="10" stroke-linejoin="round"/>
+    <!-- Eyes: two Pods -->
+    <g fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round">
+      <path d="M23.5 29 29.56 32.5v7L23.5 43l-6.06-3.5v-7Z"/>
+      <path d="M40.5 29 46.56 32.5v7L40.5 43l-6.06-3.5v-7Z"/>
+    </g>
+    <circle cx="24.3" cy="36.8" r="3.1" fill="#0B1020"/>
+    <circle cx="41.3" cy="36.8" r="3.1" fill="#0B1020"/>
+    <circle cx="25.4" cy="35.6" r="1" fill="#fff"/>
+    <circle cx="42.4" cy="35.6" r="1" fill="#fff"/>
+    <!-- Smile in teal: a healthy cluster -->
+    <path d="M25.5 47.5Q32 53 38.5 47.5" stroke="#2DD4BF" stroke-width="3.4" stroke-linecap="round"/>
+  </g>
 </svg>

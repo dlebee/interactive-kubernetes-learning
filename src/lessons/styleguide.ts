@@ -21,9 +21,11 @@ export const styleGuide: Lesson = {
 
       <h2>Site icon</h2>
       <div class="row" style="gap:1rem">
-        <img src="${import.meta.env.BASE_URL}favicon.svg" width="56" height="56" alt="" />
-        <p style="margin:0;flex:1;min-width:220px">A hexagon (a Pod) holding three containers: two for the app, one teal sidecar.
-        It's used as the favicon and next to the site name. File: <code>public/favicon.svg</code>.</p>
+        <img src="${import.meta.env.BASE_URL}logo.svg" width="64" height="64" alt="" />
+        <img src="${import.meta.env.BASE_URL}favicon.svg" width="40" height="40" alt="" />
+        <p style="margin:0;flex:1;min-width:220px">"Kube": the cluster as a gradient hexagon head, with two Pods for eyes.
+        With a graduation cap (<code>public/logo.svg</code>) next to the site name; without it
+        (<code>public/favicon.svg</code>) as the browser tab icon, where it still reads at 16px.</p>
       </div>
 
       <h2>Color</h2>
@@ -56,6 +58,8 @@ export const styleGuide: Lesson = {
         <li>Show, then tell: a lab first, then a callout explaining what just happened.</li>
         <li>Say plainly when something is out of scope for now.</li>
         <li>Simulated <code>kubectl</code> output should match what the real tool prints.</li>
+        <li>YAML examples are always complete manifests, never fragments. Highlight the part being taught.</li>
+        <li>Links to other sites open in a new tab (<code>target="_blank" rel="noopener"</code>); links within the course don't.</li>
       </ul>
 
       <h2>Components</h2>

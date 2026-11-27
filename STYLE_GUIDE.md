@@ -6,8 +6,15 @@ hex values.
 
 ## Site icon
 
-`public/favicon.svg`: a hexagon (a Pod) holding three rounded squares (containers). Two are the app, the teal one is
-a sidecar. It's the favicon and sits next to the site name in the sidebar. Don't use the official Kubernetes logo.
+Two versions of the same character, "Kube": the cluster is a blue-to-violet gradient hexagon head, and two white
+hexagon Pods are its eyes.
+
+- `public/logo.svg`, **Kube grad**: wearing a graduation cap with a teal tassel, with a white smile. Used next to the
+  site name in the sidebar and the mobile top bar.
+- `public/favicon.svg`, **Kube face**: the same face without the cap, with a teal smile. Simple enough to read at 16px,
+  so it's the browser tab icon.
+
+Don't use the official Kubernetes logo (the seven-spoke wheel): it's a trademark of the Linux Foundation.
 
 ## Color
 
@@ -40,6 +47,8 @@ a sidecar. It's the favicon and sits next to the site name in the sidebar. Don't
 - **One new term at a time**, in bold and defined the first time it appears.
 - **Honest about scope.** Say "this falls outside the scope for now" instead of hand-waving.
 - **Technically correct.** Simulated `kubectl` output should match what the real tool prints.
+- **External links open in a new tab.** Any link to another site (docs, tools, companies) uses `target="_blank" rel="noopener"`. Links within the course (`#/…`) stay in the same tab.
+- **Complete YAML only.** Every YAML example is a full manifest (`apiVersion`, `kind`, `metadata`, `spec`), never a fragment. Highlight the part being taught with `.hl` instead of cutting the rest.
 
 ## Lesson anatomy
 

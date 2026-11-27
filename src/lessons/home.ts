@@ -18,7 +18,13 @@ export const home: Lesson = {
 
       <p>Use the navigation on the left to get started.</p>
 
-      <p style="color:var(--text-muted);font-size:.9rem;margin-top:2.5rem">By ${AUTHOR} ·
+      <p class="buddy-note">
+        <img src="https://dlebee.github.io/k8s-buddy-site/favicon.svg" alt="" width="20" height="20" referrerpolicy="no-referrer" />
+        <span>Also by us: <a href="https://dlebee.github.io/k8s-buddy-site/" target="_blank" rel="noopener">k8s-buddy</a>,
+        a little friend that watches your clusters while you learn.</span>
+      </p>
+
+      <p style="color:var(--text-muted);font-size:.9rem;margin-top:1rem">By ${AUTHOR} ·
       <a href="${REPO_URL}" target="_blank" rel="noopener">open source on GitHub</a></p>
     `
   },

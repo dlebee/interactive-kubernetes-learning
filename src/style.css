@@ -158,8 +158,8 @@ button {
   padding: 0.25rem 0.5rem;
 }
 .brand img {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
 }
 .brand-name {
   font-family: var(--font-display);
@@ -276,8 +276,8 @@ button {
     padding: 0;
   }
   .topbar .brand img {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
   }
   .hamburger {
     width: 40px;
@@ -829,7 +829,7 @@ svg.viz {
 }
 .viz-caption {
   margin: 0.8rem 0 0;
-  min-height: 1.6em;
+  min-height: 3.3em; /* room for two lines, so captions don't make the page jump */
   text-align: center;
   color: var(--text-muted);
 }
@@ -876,4 +876,369 @@ pre .hl {
 }
 pre.term {
   min-height: 11.5em;
+}
+
+/* Deployments: new-version Pods and ReplicaSets */
+.viz .ctr.v2 rect {
+  fill: color-mix(in srgb, var(--helm-blue) 40%, transparent);
+}
+.viz .box.new-rs > rect {
+  stroke: color-mix(in srgb, var(--helm-blue) 55%, var(--border));
+}
+
+/* Labels: query highlighting */
+.viz .box.sel {
+  transition: opacity 0.4s;
+}
+.viz .box.sel.dim {
+  opacity: 0.3;
+}
+.viz .box.sel.match > rect {
+  stroke: var(--pod-teal);
+  stroke-width: 2;
+  fill: color-mix(in srgb, var(--pod-teal) 8%, transparent);
+}
+
+/* Services */
+.viz .box.svc > rect {
+  stroke: color-mix(in srgb, var(--pod-teal) 45%, var(--border));
+}
+.viz .box.svc.on > rect {
+  stroke: var(--pod-teal);
+  stroke-width: 2;
+  fill: color-mix(in srgb, var(--pod-teal) 8%, transparent);
+}
+.viz .wire.svc-wire {
+  transition: stroke 0.4s;
+}
+.viz .wire.svc-wire.on {
+  stroke: color-mix(in srgb, var(--pod-teal) 70%, transparent);
+}
+.viz .tag-own {
+  fill: var(--signal-amber);
+}
+.viz .tag-shared {
+  fill: var(--pod-teal);
+}
+.viz .packet.canary-packet {
+  fill: var(--nebula-violet);
+}
+
+/* Getting traffic in */
+.viz .cluster-edge rect {
+  stroke-dasharray: 6 6;
+}
+.viz .entry,
+.viz .blocked {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.viz .entry.show,
+.viz .blocked.show {
+  opacity: 1;
+}
+.viz .entry > .box > rect {
+  fill: var(--bg);
+}
+.viz .blocked {
+  fill: var(--crash-red);
+}
+
+/* Simple data table */
+table.simple {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.25rem;
+  font-size: 0.92rem;
+}
+table.simple th,
+table.simple td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+table.simple th {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+table.simple td:first-child {
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+blockquote {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1.1rem;
+  border-left: 3px solid var(--nebula-violet);
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--nebula-violet) 5%, transparent);
+  border-radius: 0 10px 10px 0;
+}
+
+/* DNS records */
+.viz .rec {
+  font-size: 12px;
+  transition: opacity 0.4s;
+}
+.viz .rec.gone {
+  opacity: 0.25;
+  text-decoration: line-through;
+}
+.viz .packet.fail-packet {
+  fill: var(--crash-red);
+}
+
+@media (max-width: 600px) {
+  .viz-caption {
+    min-height: 5em; /* captions wrap to three lines on phones */
+  }
+}
+
+/* ConfigMap lines appear as they arrive */
+.viz .cm-line {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.viz .cm-line.show {
+  opacity: 1;
+}
+
+/* StatefulSet rolling update */
+.viz .box.pod.v2 > rect {
+  stroke: color-mix(in srgb, var(--helm-blue) 70%, var(--border));
+  fill: color-mix(in srgb, var(--helm-blue) 8%, transparent);
+}
+.viz .box.pod.dim {
+  opacity: 0.45;
+  transition: opacity 0.4s;
+}
+
+/* Scheduling board */
+.viz .blocked-text {
+  fill: var(--crash-red);
+}
+
+/* Resource bars */
+.viz .bar {
+  stroke: none;
+  transition: fill 0.3s;
+}
+.viz .bar-cap {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1.2;
+}
+.viz .bar-sys {
+  fill: color-mix(in srgb, var(--text-muted) 35%, transparent);
+}
+.viz .bar-buffer {
+  fill: color-mix(in srgb, var(--signal-amber) 35%, transparent);
+}
+.viz .bar-pod {
+  fill: color-mix(in srgb, var(--pod-teal) 35%, transparent);
+}
+.viz .bar-pod.bar-bad,
+.viz .bar-bad {
+  fill: color-mix(in srgb, var(--crash-red) 45%, transparent);
+}
+.viz .bar-text {
+  fill: var(--text);
+}
+.viz .gauge-mark {
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.viz .gauge-mark.limit {
+  stroke: var(--crash-red);
+}
+
+/* Leave room above a heading when a link jumps to it (and clear the mobile top bar). */
+.lesson h2,
+.lesson h3 {
+  scroll-margin-top: 4.5rem;
+}
+
+/* Figure helpers: numbered markers, notes, workload tints (tints are used by several animations) */
+.viz .marker circle {
+  fill: var(--signal-amber);
+}
+.viz .marker text {
+  fill: #0b1020;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12px;
+}
+ol.notes {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 2rem;
+  display: grid;
+  gap: 0.6rem;
+}
+ol.notes li {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  gap: 0.6rem;
+  align-items: start;
+}
+ol.notes li > span.num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--signal-amber);
+  color: #0b1020;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.75rem;
+  margin-top: 0.15rem;
+}
+.viz .tint-deploy rect { fill: color-mix(in srgb, var(--pod-teal) 35%, transparent); }
+.viz .tint-sts rect { fill: color-mix(in srgb, var(--nebula-violet) 45%, transparent); }
+.viz .tint-ds rect { fill: color-mix(in srgb, var(--helm-blue) 45%, transparent); }
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 0.4rem 0 0;
+}
+.legend i {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 3px;
+  margin-right: 0.35rem;
+  vertical-align: -0.1rem;
+}
+
+pre {
+  tab-size: 4;
+}
+
+/* Source code samples (Go, TypeScript): a little smaller; long lines scroll. */
+pre.code {
+  font-size: 0.78rem;
+}
+.viz .dimmed {
+  opacity: 0.35;
+}
+
+/* helm diff output */
+.diff-add {
+  color: #5eead4;
+}
+.diff-del {
+  color: #ff8a96;
+}
+.diff-head {
+  color: var(--signal-amber);
+  font-weight: 600;
+}
+
+/* Useful tools grid */
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 1.25rem;
+}
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface, transparent);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.tool-card:hover {
+  border-color: var(--helm-blue);
+  transform: translateY(-2px);
+}
+.tool-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.tool-head img {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: contain;
+  flex: none;
+}
+.tool-kind {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.tool-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  flex: 1;
+}
+.tool-site {
+  font-size: 0.85rem;
+  color: var(--helm-blue);
+}
+
+/* Project tables: let long names wrap, keep columns balanced */
+table.simple.projects td:first-child {
+  white-space: normal;
+  width: 30%;
+}
+table.simple.projects td {
+  width: 35%;
+}
+table.simple.projects td {
+  width: auto;
+}
+table.simple.projects td:first-child {
+  width: 22%;
+}
+table.simple.projects td:nth-child(4) {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.cost-note {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+table.simple.projects .chip {
+  white-space: nowrap;
+}
+
+/* Home: a quiet nod to k8s-buddy */
+.buddy-note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 2.5rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+.buddy-note img {
+  flex: none;
+}
+
+/* A sidebar entry that only groups lessons (no page of its own) */
+.nav .nav-label {
+  display: block;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.9rem;
+  color: var(--text);
+  font-weight: 600;
 }
