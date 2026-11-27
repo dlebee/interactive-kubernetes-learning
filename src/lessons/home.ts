@@ -1,6 +1,7 @@
 import type { Lesson } from './types.ts'
 import { SITE_NAME, AUTHOR, AUTHOR_URL, REPO_URL, GITHUB_ICON } from '../config.ts'
 import { nav } from './index.ts'
+import { heroMap } from './heromap.ts'
 import type { NavItem } from './types.ts'
 
 export const home: Lesson = {
@@ -11,6 +12,8 @@ export const home: Lesson = {
       <h1>${SITE_NAME}</h1>
       <p class="lead">Learn Kubernetes through interactive explanations and hands-on labs, right in your browser.</p>
 
+      ${heroMap()}
+
       <p>Kubernetes is much easier to understand when you can <em>see</em> it: a machine dying, a
       container being replaced, a cluster healing itself. Each page pairs a short explanation with something you can play
       with. There's nothing to install and no real cluster needed: the labs are simulated in your browser.</p>
@@ -20,7 +23,7 @@ export const home: Lesson = {
 
       <p>Start with <a href="#/intro">Why Kubernetes?</a>, or jump to any topic below.</p>
 
-      <h2 id="outline">What you'll learn</h2>
+      <h2 id="outline">Every lesson</h2>
       <div class="outline">${nav
         .filter((sec) => sec.title !== 'Getting started')
         .map((sec) => `<section><h3>${sec.title}</h3><ul>${outlineItems(sec.items)}</ul></section>`)

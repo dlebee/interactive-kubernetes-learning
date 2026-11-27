@@ -1576,3 +1576,115 @@ body.search-open {
   color: var(--text-muted);
   font-size: 0.9rem;
 }
+
+/* ---------- Home page poster ---------- */
+.hero-map {
+  margin: 1.75rem 0 2rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 70% at 0% 0%, color-mix(in srgb, var(--helm-blue) 12%, transparent), transparent 60%),
+    radial-gradient(90% 60% at 100% 0%, color-mix(in srgb, var(--nebula-violet) 12%, transparent), transparent 60%),
+    var(--surface);
+  box-shadow: var(--shadow);
+}
+.hero-map-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 0.75rem;
+}
+.hero-map-head .eyebrow { margin-bottom: 0.25rem; }
+.hero-map-head strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 4vw, 1.9rem);
+  line-height: 1.2;
+}
+.hero-map-hint { color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem; }
+.hero-map-scroll { overflow-x: auto; margin: 0 -0.25rem; padding: 0 0.25rem; }
+.hm { display: block; width: 100%; min-width: 620px; height: auto; font-family: var(--font-body); }
+.hm text { fill: var(--text); }
+.hm .t { font-family: var(--font-display); font-weight: 600; font-size: 15px; }
+.hm .s { font-size: 12.5px; }
+.hm .m, .hm .mono { font-family: var(--font-mono); font-size: 11.5px; }
+.hm .xs { font-size: 10.5px; fill: var(--text-muted); }
+.hm .xs .mono { fill: var(--text); font-size: 10.5px; }
+.hm .c { text-anchor: middle; }
+.hm .ink { fill: none; stroke: var(--text-muted); stroke-width: 1.6; }
+.hm .card { fill: var(--surface-2); stroke: var(--border); }
+.hm .cp { fill: color-mix(in srgb, var(--nebula-violet) 10%, var(--surface)); stroke: color-mix(in srgb, var(--nebula-violet) 60%, var(--border)); }
+.hm .mini { fill: var(--surface); stroke: color-mix(in srgb, var(--nebula-violet) 45%, var(--border)); }
+.hm .cluster { fill: color-mix(in srgb, var(--helm-blue) 4%, transparent); stroke: color-mix(in srgb, var(--helm-blue) 50%, var(--border)); stroke-dasharray: 6 5; }
+.hm .node { fill: var(--surface); stroke: var(--border); }
+.hm .bar { fill: var(--surface-2); }
+.hm .bar-fill { fill: var(--pod-teal); }
+.hm .pod { fill: color-mix(in srgb, var(--pod-teal) 16%, var(--surface)); stroke: var(--pod-teal); }
+.hm .pod.db { fill: color-mix(in srgb, var(--nebula-violet) 16%, var(--surface)); stroke: var(--nebula-violet); }
+.hm .pod.agent { fill: color-mix(in srgb, var(--signal-amber) 14%, var(--surface)); stroke: var(--signal-amber); }
+.hm .pod.job { stroke-dasharray: 4 3; animation: hm-job 4s ease-in-out infinite; }
+.hm .svc { fill: color-mix(in srgb, var(--helm-blue) 18%, var(--surface)); stroke: var(--helm-blue); }
+.hm .chip { fill: var(--surface-2); stroke: var(--border); }
+.hm .disk { fill: color-mix(in srgb, var(--nebula-violet) 14%, var(--surface)); stroke: var(--nebula-violet); stroke-width: 1.4; }
+.hm .spark { fill: none; stroke: var(--pod-teal); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.hm .shield, .hm .cloud { fill: none; stroke: var(--text-muted); stroke-width: 1.5; }
+.hm .arrow { fill: none; stroke: var(--text-muted); stroke-width: 1.5; }
+.hm .head { fill: var(--text-muted); }
+.hm .wire { fill: none; stroke: var(--pod-teal); stroke-width: 1.6; stroke-dasharray: 4 6; animation: hm-flow 1s linear infinite; }
+.hm .wire.thin { stroke-width: 1.1; opacity: 0.6; }
+.hm a { cursor: pointer; }
+.hm a rect, .hm a ellipse, .hm a path { transition: stroke 0.2s, stroke-width 0.2s; }
+.hm a:hover rect, .hm a:hover ellipse, .hm a:hover .disk, .hm a:hover .shield, .hm a:hover .cloud, .hm a:hover .ink,
+.hm a:focus-visible rect, .hm a:focus-visible ellipse { stroke: var(--helm-blue); stroke-width: 2.2; }
+.hm a:hover text, .hm a:focus-visible text { fill: var(--helm-blue); }
+.hm a:focus { outline: none; }
+@keyframes hm-flow { to { stroke-dashoffset: -10; } }
+@keyframes hm-job { 0%, 15% { opacity: 0.25; } 35%, 75% { opacity: 1; } 95%, 100% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) {
+  .hm .wire, .hm .pod.job { animation: none; }
+}
+
+.hm-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.hm-panel {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--c);
+  border-radius: var(--radius);
+  padding: 0.8rem 0.9rem 0.9rem;
+}
+.hm-panel-head { display: flex; align-items: center; gap: 0.5rem; }
+.hm-panel-head svg { flex: none; fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hm-panel h3 { margin: 0; font-size: 1rem; }
+.hm-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  font: 600 0.75rem var(--font-display);
+  color: var(--bg);
+  background: var(--c);
+}
+.hm-panel p { margin: 0.5rem 0 0.6rem; font-size: 0.85rem; color: var(--text-muted); line-height: 1.45; }
+.hm-links { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.hm-links a {
+  font-size: 0.78rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.hm-links a:hover { border-color: var(--c); color: var(--c); }
+@media (max-width: 600px) {
+  .hero-map { padding: 1rem 0.75rem; }
+  .hero-map-hint::after { content: " Swipe the picture sideways to see it all."; }
+}
