@@ -1,12 +1,5 @@
 import type { Lesson } from './types.ts'
-import { $, esc, logLine, clock, shortId } from '../ui/dom.ts'
-
-const IMAGES = [
-  { ref: 'nginx:1.27', port: 80, path: '/usr/share/nginx/html' },
-  { ref: 'redis:7', port: 6379, path: '/data' },
-  { ref: 'node:22-alpine', port: 3000, path: '/app' },
-  { ref: 'postgres:17', port: 5432, path: '/var/lib/postgresql/data' },
-]
+import { $, logLine, clock, shortId } from '../ui/dom.ts'
 
 export const intro: Lesson = {
   id: 'intro',
@@ -14,71 +7,64 @@ export const intro: Lesson = {
   render(root) {
     root.innerHTML = `
       <span class="eyebrow">Getting started</span>
-      <h1>From containers to <span class="grad-text">Kubernetes</span></h1>
-      <p class="lead">Before we touch Kubernetes, let's look at the thing it manages: the container. Containers are
-      incredibly useful. They're also not enough on their own, and that gap is why Kubernetes exists.</p>
+      <h1>Why <span class="grad-text">Kubernetes</span>?</h1>
+      <p class="lead">Containers made apps easy to ship. Running lots of them across many machines is a different
+      problem, and Kubernetes is the answer most of the industry settled on.</p>
 
-      <h2>Containers are very useful</h2>
-      <p>A container packages your app together with everything it needs to run: the runtime, the libraries, the
-      config. It runs the same way on your laptop, on a teammate's laptop, and on a server in the cloud.</p>
-
-      <div class="cards">
-        <div class="card"><span class="icon">🔒</span><h4>Immutable image</h4><p>The image is a read-only snapshot. Every container started from <code>nginx:1.27</code> starts identical.</p></div>
-        <div class="card"><span class="icon">🔧</span><h4>Environment variables</h4><p>The same image behaves differently per environment: <code>LOG_LEVEL=debug</code> in dev, <code>info</code> in prod.</p></div>
-        <div class="card"><span class="icon">🔌</span><h4>Ports</h4><p>A container listens on its own port; you map it to a port on the host so traffic can reach it.</p></div>
-        <div class="card"><span class="icon">💾</span><h4>Volumes</h4><p>Map a folder on disk into the container so data survives when the container is replaced.</p></div>
+      <div class="callout">
+        <span class="callout-title">This page in 30 seconds</span>
+        <ol class="tldr">
+          <li>You already know <a href="#why-containers">containers</a>. This site starts from there.</li>
+          <li><a href="#why-problem">Running many of them</a> by hand doesn't scale. You need an orchestrator.</li>
+          <li><a href="#why-k8s">Kubernetes</a> became that orchestrator: you describe what you want, it keeps it that way.</li>
+        </ol>
       </div>
 
-      <section class="lab" id="lab-container">
-        <div class="lab-head"><span class="badge">LAB</span><strong>Build a container</strong></div>
-        <div class="lab-body">
-          <div class="lab-grid">
-            <div>
-              <label class="field"><span>Image (read-only)</span>
-                <select data-k="image">${IMAGES.map((i) => `<option>${i.ref}</option>`).join('')}</select>
-              </label>
-              <div class="field"><span>Environment variables</span>
-                <div data-k="envs"></div>
-                <div class="row"><button class="btn small" data-act="add-env">+ Add variable</button></div>
-              </div>
-              <label class="field"><span>Port mapping (host → container)</span>
-                <div class="row"><input class="mono" data-k="hostPort" type="number" value="8080" style="width:7rem" /> → <code data-k="ctrPort"></code></div>
-              </label>
-              <label class="field"><span>Volume (host folder → container path)</span>
-                <div class="row"><input class="mono" data-k="hostPath" value="./data" style="flex:1" placeholder="leave empty for none" /></div>
-              </label>
-            </div>
-            <div>
-              <div data-k="viz"></div>
-            </div>
-          </div>
-          <div class="field" style="margin-top:.5rem"><span>The same thing as a command</span><pre data-k="cmd"></pre></div>
-          <div class="row" style="margin-top:.6rem">
-            <button class="btn" data-act="write-layer">✍️ Write a file inside the container</button>
-            <button class="btn" data-act="write-volume">💾 Write a file to the volume</button>
-            <button class="btn danger" data-act="recreate">♻️ Delete &amp; recreate container</button>
-          </div>
-          <div class="log" data-k="log"><div>$ # try writing files, then recreate the container</div></div>
-        </div>
-      </section>
+      <h2 id="why-containers"><span class="step">1</span>Start from containers</h2>
 
-      <div class="callout tip">
-        <span class="callout-title">What just happened?</span>
-        Files written <em>inside</em> the container live in a thin writable layer that is thrown away with the container.
-        The image underneath never changes. Anything you want to keep must go to a volume. Keep this in mind:
-        Kubernetes replaces containers <em>all the time</em>.
+      <div class="callout warn">
+        <span class="callout-title">Before you start</span>
+        Learning containers is outside the scope of this site. It assumes you already know what a
+        <strong>container</strong> and an <strong>image</strong> are, and that you're familiar with Docker or another
+        container runtime: running an image, passing environment variables, mapping ports and mounting volumes.
+        New to containers? Work through the official
+        <a href="https://docs.docker.com/get-started/" target="_blank" rel="noopener">Docker getting-started guide</a> first.
       </div>
 
-      <h2>But who runs the containers?</h2>
-      <p>One container on one machine is easy: <code>docker run</code> and you're done. Real systems have dozens of
-      services, each with several copies, spread over many machines. Now somebody has to answer questions like:</p>
+      <p>Kubernetes manages containers; it doesn't replace them. Everything you already know (immutable images,
+      env vars, ports, volumes) carries straight over. Keep one thing in mind: Kubernetes replaces containers
+      <em>all the time</em>, so anything written inside a container that isn't on a volume will be lost.</p>
+
+      <h3>Docker didn't invent containers</h3>
+      <p>Docker (2013) made containers <em>easy</em>, but it stood on years of work in the Linux kernel. The two key
+      pieces are <strong>namespaces</strong>, which give a process its own private view of the system (its own
+      processes, network, files), and <strong>cgroups</strong>, which limit how much CPU and memory it can use.
+      cgroups were started at Google by Paul Menage and Rohit Seth. <strong>LXC</strong> (Linux Containers) combined
+      both into usable containers in 2008, and the first versions of Docker ran on top of LXC.</p>
+
+      <details class="deep">
+        <summary>Dig deeper: the container timeline</summary>
+        <ol class="timeline">
+          <li><b>1979</b><code>chroot</code> in Unix V7: give a process its own root folder. The first step toward isolation.</li>
+          <li><b>2000</b>FreeBSD <strong>jails</strong>: isolated mini-systems sharing one kernel.</li>
+          <li><b>2004</b>Solaris <strong>Zones</strong> bring the same idea to Solaris.</li>
+          <li><b>2002–2013</b>Linux gains <strong>namespaces</strong> one by one: mount, PID, network, user…</li>
+          <li><b>2008</b><strong>cgroups</strong> (developed at Google since 2006) land in Linux 2.6.24. <strong>LXC</strong> is released the same year.</li>
+          <li class="k8s"><b>2013</b><strong>Docker</strong> launches on top of LXC and adds what was missing: an easy image format, a CLI and a registry to share images.</li>
+          <li><b>2014</b>Docker replaces LXC with its own library, <code>libcontainer</code>.</li>
+          <li class="k8s"><b>2015</b>The <strong>Open Container Initiative (OCI)</strong> standardizes images and runtimes. Docker donates <code>runc</code> as the reference runtime.</li>
+        </ol>
+      </details>
+
+      <h2 id="why-problem"><span class="step">2</span>Running many containers is hard</h2>
+      <p>One container on one machine is easy. Dozens of services, each with several copies, on many machines,
+      raises questions:</p>
       <ul>
         <li>A container crashed at 3 AM. Who restarts it?</li>
-        <li>A whole server died. Where do its containers go?</li>
-        <li>Traffic tripled. Who starts more copies, and on which machines?</li>
-        <li>We're shipping v2. How do we swap containers without downtime?</li>
+        <li>A server died. Where do its containers go?</li>
+        <li>Traffic tripled. Who starts more copies, and where?</li>
       </ul>
-      <p>Answering those automatically is called <strong>orchestration</strong>. Plain Docker doesn't do it. Try it:</p>
+      <p>Answering those automatically is called <strong>orchestration</strong>. Try it with the switch off, then on:</p>
 
       <section class="lab" id="lab-orch">
         <div class="lab-head"><span class="badge">LAB</span><strong>Life without (and with) an orchestrator</strong>
@@ -99,161 +85,31 @@ export const intro: Lesson = {
         </div>
       </section>
 
-      <h2>Docker Swarm tried</h2>
-      <p>Docker's own answer was <strong>Docker Swarm</strong>, later built straight into Docker as <em>swarm mode</em>.
-      It's simple and it works for small setups. But teams kept needing more: richer scheduling, pluggable networking and
-      storage, fine-grained access control, and a way to teach the system about their <em>own</em> kinds of resources.
-      The industry rallied around a different project.</p>
+      <h2 id="why-k8s"><span class="step">3</span>So Kubernetes came to life</h2>
+      <p>Docker's own answer was <strong>Docker Swarm</strong>. It's simple and fine for small setups, but teams needed
+      more: richer scheduling, pluggable networking and storage, access control, and ways to extend the system. The
+      industry rallied around Kubernetes instead.</p>
 
-      <h2>So Kubernetes came to life</h2>
       <ol class="timeline">
-        <li><b>2013</b>Docker makes containers easy for everyone.</li>
-        <li class="k8s"><b>2014</b>Google open-sources <strong>Kubernetes</strong>, built on lessons from Borg, the system that ran Google's own containers for a decade.</li>
-        <li><b>2015</b>Kubernetes 1.0 ships and is donated to the brand-new Cloud Native Computing Foundation (CNCF), so no single company owns it.</li>
-        <li><b>2016</b>Docker ships swarm mode built into the Docker engine.</li>
-        <li class="k8s"><b>2017</b>Docker itself adds Kubernetes support. AWS, Azure and Google all offer managed Kubernetes. It's the standard.</li>
+        <li class="k8s"><b>2014</b>Google open-sources <strong>Kubernetes</strong>, based on lessons from Borg, its internal container system.</li>
+        <li><b>2015</b>Kubernetes 1.0 ships and is donated to the new Cloud Native Computing Foundation (CNCF), so no single company owns it.</li>
+        <li><b>2016</b>Docker builds swarm mode into the Docker engine.</li>
+        <li><b>2016</b>Kubernetes adds a standard plug for container runtimes, so it's no longer tied to Docker. Other runtimes, like containerd and CRI-O, can run your containers too.</li>
+        <li class="k8s"><b>2017</b>Docker adds Kubernetes support itself. AWS, Azure and Google all offer managed Kubernetes.</li>
       </ol>
 
       <div class="callout">
         <span class="callout-title">The one idea to remember</span>
-        With Kubernetes you stop saying <em>"run this container on that server"</em>. Instead you describe the
-        <strong>desired state</strong>, like <em>"3 copies of my web app should always be running"</em>, and Kubernetes
-        works continuously to make reality match it. The name is Greek for <em>helmsman</em>: the one who steers the ship.
-        <em>K8s</em> is just shorthand: K + 8 letters + s.
+        You stop saying <em>"run this container on that server"</em>. You describe the <strong>desired state</strong>,
+        like <em>"3 copies of my web app"</em>, and Kubernetes keeps working to make reality match it.
+        (<em>Kubernetes</em> is Greek for helmsman. <em>K8s</em> = K + 8 letters + s.)
       </div>
 
-      <p>Kubernetes doesn't run containers one by one. It wraps them in something slightly bigger. That's next.</p>
+      <p>Next: an orchestrator needs machines to run containers on. Let's look at the cluster.</p>
     `
 
-    const cleanups = [containerLab($(root, '#lab-container')), orchestratorLab($(root, '#lab-orch'))]
-    return () => cleanups.forEach((c) => c())
+    return orchestratorLab($(root, '#lab-orch'))
   },
-}
-
-/* -------------------------------------------------------------------------- */
-
-function containerLab(lab: HTMLElement): () => void {
-  const envs: { k: string; v: string }[] = [
-    { k: 'APP_ENV', v: 'production' },
-    { k: 'LOG_LEVEL', v: 'info' },
-  ]
-  let layerFiles: string[] = []
-  let volumeFiles: string[] = []
-  let containerId = shortId(12)
-
-  const image = $<HTMLSelectElement>(lab, '[data-k=image]')
-  const hostPort = $<HTMLInputElement>(lab, '[data-k=hostPort]')
-  const hostPath = $<HTMLInputElement>(lab, '[data-k=hostPath]')
-  const log = $(lab, '[data-k=log]')
-
-  const img = () => IMAGES.find((i) => i.ref === image.value)!
-
-  function renderEnvs() {
-    $(lab, '[data-k=envs]').innerHTML = envs
-      .map(
-        (e, i) => `<div class="row" style="margin-bottom:.35rem">
-          <input class="mono" data-env="${i}" data-part="k" value="${esc(e.k)}" style="flex:1" />
-          <span>=</span>
-          <input class="mono" data-env="${i}" data-part="v" value="${esc(e.v)}" style="flex:1" />
-          <button class="btn small ghost" data-act="rm-env" data-i="${i}" aria-label="Remove">✕</button>
-        </div>`,
-      )
-      .join('')
-  }
-
-  function render() {
-    const i = img()
-    const mount = hostPath.value.trim()
-    $(lab, '[data-k=ctrPort]').textContent = String(i.port)
-    const validEnvs = envs.filter((e) => e.k.trim())
-    $(lab, '[data-k=cmd]').textContent = [
-      'docker run -d',
-      `  -p ${hostPort.value || '?'}:${i.port}`,
-      ...validEnvs.map((e) => `  -e ${e.k}=${e.v}`),
-      ...(mount ? [`  -v ${mount}:${i.path}`] : []),
-      `  ${i.ref}`,
-    ].join(' \\\n')
-
-    $(lab, '[data-k=viz]').innerHTML = `
-      <div class="card" style="border-color:var(--helm-blue);padding:.9rem">
-        <div class="row" style="justify-content:space-between;margin-bottom:.6rem">
-          <strong style="font-family:var(--font-display)">📦 container</strong>
-          <span class="chip teal"><span class="status"></span>running · ${containerId}</span>
-        </div>
-        <div style="border:1px dashed var(--border);border-radius:8px;padding:.5rem .6rem;margin-bottom:.4rem;font-size:.85rem">
-          <div style="color:var(--text-muted);font-size:.72rem">WRITABLE LAYER (disposable)</div>
-          ${layerFiles.length ? layerFiles.map((f) => `<span class="chip amber pop">${f}</span>`).join(' ') : '<span style="color:var(--text-muted)">empty</span>'}
-        </div>
-        <div style="background:var(--surface-2);border-radius:8px;padding:.5rem .6rem;margin-bottom:.6rem;font-size:.85rem">
-          <div style="color:var(--text-muted);font-size:.72rem">IMAGE LAYERS (read-only)</div>
-          🔒 <code>${i.ref}</code>
-        </div>
-        <div class="row" style="margin-bottom:.4rem">${validEnvs.map((e) => `<span class="chip blue">${esc(e.k)}=${esc(e.v)}</span>`).join('') || '<span style="color:var(--text-muted);font-size:.85rem">no env vars</span>'}</div>
-        <div class="row" style="font-size:.85rem">🔌 host <code>:${esc(hostPort.value || '?')}</code> → container <code>:${i.port}</code></div>
-      </div>
-      ${
-        mount
-          ? `<div class="card" style="margin-top:.6rem;padding:.7rem .9rem;font-size:.85rem">
-              💾 <code>${esc(mount)}</code> → <code>${i.path}</code>
-              <div style="margin-top:.35rem">${volumeFiles.length ? volumeFiles.map((f) => `<span class="chip teal">${f}</span>`).join(' ') : '<span style="color:var(--text-muted)">volume is empty</span>'}</div>
-            </div>`
-          : `<div class="card" style="margin-top:.6rem;padding:.7rem .9rem;font-size:.85rem;color:var(--text-muted)">No volume mounted</div>`
-      }`
-    $<HTMLButtonElement>(lab, '[data-act=write-volume]').disabled = !mount
-  }
-
-  const onInput = (e: Event) => {
-    const t = e.target as HTMLInputElement
-    if (t.dataset.env) {
-      envs[Number(t.dataset.env)][t.dataset.part as 'k' | 'v'] = t.value
-    }
-    render()
-  }
-
-  const onClick = (e: Event) => {
-    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-act]')
-    if (!btn) return
-    const n = layerFiles.length + volumeFiles.length + 1
-    switch (btn.dataset.act) {
-      case 'add-env':
-        envs.push({ k: 'NEW_VAR', v: 'value' })
-        renderEnvs()
-        break
-      case 'rm-env':
-        envs.splice(Number(btn.dataset.i), 1)
-        renderEnvs()
-        break
-      case 'write-layer':
-        layerFiles.push(`notes-${n}.txt`)
-        logLine(log, `$ docker exec ${containerId} sh -c 'echo hi > /tmp/notes-${n}.txt'`)
-        break
-      case 'write-volume':
-        volumeFiles.push(`save-${n}.txt`)
-        logLine(log, `$ docker exec ${containerId} sh -c 'echo hi > ${img().path}/save-${n}.txt'`)
-        break
-      case 'recreate': {
-        const lost = layerFiles.length
-        logLine(log, `$ docker rm -f ${containerId}`)
-        containerId = shortId(12)
-        logLine(log, `$ docker run ... ${image.value}   # new container ${containerId}`)
-        if (lost) logLine(log, `✗ ${lost} file(s) in the writable layer are gone forever`, 'err')
-        if (volumeFiles.length) logLine(log, `✓ ${volumeFiles.length} file(s) on the volume survived`, 'ok')
-        if (!lost && !volumeFiles.length) logLine(log, 'Fresh container, identical to the last one: same image, same config.', 'ok')
-        layerFiles = []
-        break
-      }
-    }
-    render()
-  }
-
-  lab.addEventListener('input', onInput)
-  lab.addEventListener('click', onClick)
-  renderEnvs()
-  render()
-  return () => {
-    lab.removeEventListener('input', onInput)
-    lab.removeEventListener('click', onClick)
-  }
 }
 
 /* -------------------------------------------------------------------------- */

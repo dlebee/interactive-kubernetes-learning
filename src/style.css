@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Podyssey brand tokens — see BRAND.md for usage rules
+   Design tokens — see STYLE_GUIDE.md for usage rules
    ========================================================================== */
 :root {
   /* Core palette */
@@ -164,8 +164,9 @@ button {
 .brand-name {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.3rem;
-  letter-spacing: -0.02em;
+  font-size: 1.02rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 .brand-tag {
   display: block;
@@ -686,93 +687,193 @@ textarea.mono {
 }
 
 /* ==========================================================================
-   Home page
+   Easier-to-scan lessons: TL;DR, numbered steps, expandable deep dives
    ========================================================================== */
-.hero-cluster {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 1.1rem;
-  background:
-    radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--helm-blue) 18%, transparent), transparent 60%),
-    radial-gradient(circle at 90% 100%, color-mix(in srgb, var(--nebula-violet) 18%, transparent), transparent 60%),
-    var(--surface);
+.tldr {
+  margin: 0.3rem 0 0;
+  padding-left: 1.2rem;
 }
-.hc-cp {
-  margin: 0 auto 0.9rem;
-  width: max-content;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  padding: 0.35rem 0.9rem;
-  border: 1.5px dashed var(--nebula-violet);
-  border-radius: 99px;
+.tldr li {
+  margin-bottom: 0.2rem;
 }
-.hc-nodes {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.6rem;
+.step {
+  display: inline-grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  margin-right: 0.6rem;
+  border-radius: 8px;
+  background: var(--gradient);
+  color: #fff;
+  font-size: 0.95rem;
+  vertical-align: 0.15em;
 }
-.hc-node {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.6rem;
-  background: var(--surface-2);
+h2[id] {
+  scroll-margin-top: calc(var(--topbar-h) + 1rem);
 }
-.hc-node small {
-  display: block;
-  font-family: var(--font-mono);
-  color: var(--text-muted);
-  font-size: 0.72rem;
-  margin-bottom: 0.35rem;
-}
-.hc-pod {
-  font-size: 1.5rem;
-  line-height: 1;
-  color: var(--pod-teal);
-  animation: hc-pulse 3.2s ease-in-out infinite;
-}
-@keyframes hc-pulse {
-  0%, 100% { opacity: 1; }
-  45% { opacity: 1; color: var(--pod-teal); }
-  50% { opacity: 0.25; color: var(--crash-red); }
-  60% { opacity: 1; color: var(--signal-amber); }
-}
-
-.path-section h3 {
-  font-size: 1rem;
-  margin: 1.4rem 0 0.5rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.path-item {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0 1rem;
-  align-items: center;
-  padding: 0.75rem 1rem;
-  margin-bottom: 0.45rem;
+details.deep {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  color: var(--text);
-  text-decoration: none;
+  padding: 0.2rem 1rem;
+  margin: 1rem 0 1.5rem;
 }
-.path-item:hover {
-  border-color: var(--helm-blue);
-}
-.path-item span {
-  grid-column: 1;
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
-.path-item em {
-  grid-row: 1 / span 2;
-  grid-column: 2;
-  font-style: normal;
+details.deep summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.6rem 0;
   color: var(--helm-blue);
 }
-.path-planned {
-  margin: 0.2rem 0 0;
-  font-size: 0.88rem;
+details.deep[open] summary {
+  margin-bottom: 0.4rem;
+}
+
+/* ==========================================================================
+   Animated SVG diagrams: light, low-ink, few labels
+   ========================================================================== */
+svg.viz {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-body);
+  overflow: visible;
+}
+.viz .svg-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  fill: var(--text);
+}
+.viz .svg-sub {
+  font-size: 13px;
+  fill: var(--text-muted);
+}
+.viz .svg-big {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  fill: var(--text);
+}
+.viz .svg-big tspan {
+  fill: var(--pod-teal);
+}
+.viz .svg-big.flash tspan {
+  animation: num-flash 1.2s ease;
+}
+@keyframes num-flash {
+  30% { fill: var(--signal-amber); }
+}
+.viz .host rect,
+.viz .box > rect {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1.2;
+  transition: stroke 0.4s, fill 0.4s;
+}
+.viz .box.cp > rect {
+  stroke: color-mix(in srgb, var(--nebula-violet) 55%, var(--border));
+  fill: color-mix(in srgb, var(--nebula-violet) 5%, transparent);
+}
+.viz .box.you > rect {
+  stroke: color-mix(in srgb, var(--helm-blue) 55%, var(--border));
+}
+.viz .host.dead rect {
+  stroke: var(--crash-red);
+  stroke-dasharray: 5 5;
+  fill: color-mix(in srgb, var(--crash-red) 6%, transparent);
+}
+.viz .host.dead {
+  animation: shake 0.45s ease;
+}
+@keyframes shake {
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+}
+.viz .ctr {
+  transition: transform 0.9s cubic-bezier(0.4, 0.1, 0.2, 1), opacity 0.4s;
+}
+.viz .ctr rect {
+  fill: color-mix(in srgb, var(--pod-teal) 30%, transparent);
+  stroke: none;
+  transition: fill 0.3s;
+}
+.viz .ctr.down {
+  opacity: 0.6;
+}
+.viz .ctr.down rect {
+  fill: color-mix(in srgb, var(--crash-red) 45%, transparent);
+}
+.viz .ctr.pop > * {
+  animation: pop 0.35s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.viz .ctr.vanish > * {
+  animation: vanish 0.35s ease forwards;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.viz .wire {
+  stroke: var(--border);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 6;
+  fill: none;
+}
+.viz .packet {
+  fill: var(--helm-blue);
+}
+.viz .packet.down-packet {
+  fill: var(--signal-amber);
+}
+.viz-caption {
+  margin: 0.8rem 0 0;
+  min-height: 1.6em;
+  text-align: center;
   color: var(--text-muted);
+}
+.viz-caption.fade-in {
+  animation: cap-in 0.4s ease;
+}
+@keyframes cap-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+/* Static figures and Pod diagrams */
+svg.viz.figure {
+  max-width: 560px;
+  margin: 1rem auto 1.25rem;
+}
+.viz .box.pod > rect {
+  stroke: color-mix(in srgb, var(--nebula-violet) 60%, var(--border));
+  fill: color-mix(in srgb, var(--nebula-violet) 5%, transparent);
+  stroke-width: 1.4;
+}
+.viz .box.c > rect {
+  fill: color-mix(in srgb, var(--pod-teal) 16%, transparent);
+  stroke: color-mix(in srgb, var(--pod-teal) 55%, transparent);
+}
+.viz .box.c.side > rect {
+  fill: color-mix(in srgb, var(--helm-blue) 14%, transparent);
+  stroke: color-mix(in srgb, var(--helm-blue) 55%, transparent);
+}
+.viz .label {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  fill: var(--text);
+}
+.viz .svg-tiny {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--text-muted);
+}
+pre .cm {
+  color: #7d88aa;
+}
+pre .hl {
+  color: #5eead4;
+}
+pre.term {
+  min-height: 11.5em;
 }

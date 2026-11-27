@@ -4,7 +4,7 @@ import { intro } from './intro.ts'
 import { pod } from './pod.ts'
 import { cluster } from './cluster.ts'
 import { kubectl } from './kubectl.ts'
-import { brand } from './brand.ts'
+import { styleGuide } from './styleguide.ts'
 
 /**
  * The sidebar, and the order of the course. To add a lesson: write it in
@@ -27,53 +27,25 @@ export const nav: NavSection[] = [
     title: 'Core concepts',
     items: [
       {
-        title: 'Pods',
-        lesson: pod,
-        blurb: 'The smallest thing Kubernetes runs: one or more containers sharing a network.',
-        children: [{ title: 'Init containers' }, { title: 'Probes & health checks' }, { title: 'Resources & limits' }],
-      },
-      {
         title: 'The Cluster',
         lesson: cluster,
-        blurb: 'Worker nodes, the control plane, and how Pods get scheduled.',
-        children: [{ title: 'Namespaces' }, { title: 'Labels & selectors' }],
+        blurb: 'Nodes, the control plane, and desired state.',
       },
       {
         title: 'kubectl',
         lesson: kubectl,
         blurb: 'Talk to the cluster, imperatively and declaratively.',
       },
+      {
+        title: 'Pods',
+        lesson: pod,
+        blurb: 'The smallest thing Kubernetes runs: one or more containers sharing a network.',
+      },
     ],
-  },
-  {
-    title: 'Workloads',
-    items: [
-      { title: 'ReplicaSets' },
-      { title: 'Deployments', children: [{ title: 'Rolling updates' }, { title: 'Rollbacks' }] },
-      { title: 'StatefulSets' },
-      { title: 'DaemonSets' },
-      { title: 'Jobs & CronJobs' },
-    ],
-  },
-  {
-    title: 'Networking',
-    items: [{ title: 'Services' }, { title: 'DNS & service discovery' }, { title: 'Ingress' }],
-  },
-  {
-    title: 'Configuration',
-    items: [{ title: 'ConfigMaps' }, { title: 'Secrets' }],
-  },
-  {
-    title: 'Storage',
-    items: [{ title: 'Volumes' }, { title: 'PersistentVolumes & claims' }],
-  },
-  {
-    title: 'Scaling & operations',
-    items: [{ title: 'Autoscaling' }, { title: 'RBAC' }, { title: 'Helm' }],
   },
 ]
 
-export const brandPage: Lesson = brand
+export const styleGuidePage: Lesson = styleGuide
 export const homePage: Lesson = home
 
 /** Depth-first list of every nav entry, with its nesting depth. */

@@ -1,7 +1,7 @@
 import './style.css'
-import { nav, lessons, brandPage, homePage } from './lessons/index.ts'
+import { nav, lessons, styleGuidePage, homePage } from './lessons/index.ts'
 import type { Lesson, NavItem } from './lessons/types.ts'
-import { SITE_NAME, TAGLINE, REPO_URL } from './config.ts'
+import { SITE_NAME, AUTHOR, REPO_URL } from './config.ts'
 
 const logo = `${import.meta.env.BASE_URL}favicon.svg`
 
@@ -18,11 +18,11 @@ app.innerHTML = `
     <aside class="sidebar" aria-label="Course navigation">
       <a class="brand" href="#/">
         <img src="${logo}" alt="" />
-        <span><span class="brand-name">${SITE_NAME}</span><span class="brand-tag">${TAGLINE}</span></span>
+        <span><span class="brand-name">${SITE_NAME}</span><span class="brand-tag">by ${AUTHOR}</span></span>
       </a>
       <nav class="nav"></nav>
       <div class="sidebar-footer">
-        <a href="#/brand">Brand kit</a>
+        <a href="#/style-guide">Style guide</a>
         <a href="${REPO_URL}" target="_blank" rel="noopener">Open source on GitHub ↗</a>
       </div>
     </aside>
@@ -66,7 +66,7 @@ function renderNav(activeId: string) {
 
 function pager(lesson: Lesson): string {
   const i = lessons.indexOf(lesson)
-  if (i < 0) return ''
+  if (i <= 0) return '' // no pager on the home page
   const prev = lessons[i - 1]
   const next = lessons[i + 1]
   return `<nav class="pager">
@@ -79,7 +79,7 @@ let cleanup: void | (() => void)
 
 function route() {
   const id = location.hash.replace(/^#\/?/, '') || homePage.id
-  const lesson = id === brandPage.id ? brandPage : (lessons.find((l) => l.id === id) ?? homePage)
+  const lesson = id === styleGuidePage.id ? styleGuidePage : (lessons.find((l) => l.id === id) ?? homePage)
 
   if (typeof cleanup === 'function') cleanup()
   article.innerHTML = ''
@@ -87,10 +87,19 @@ function route() {
   article.insertAdjacentHTML('beforeend', pager(lesson))
 
   renderNav(lesson.id)
-  document.title = lesson === homePage ? `${SITE_NAME}: learn Kubernetes interactively` : `${lesson.title} · ${SITE_NAME}`
+  document.title = lesson === homePage ? SITE_NAME : `${lesson.title} · ${SITE_NAME}`
   setNavOpen(false)
   window.scrollTo({ top: 0 })
 }
+
+// The router owns "#/page" links. Plain "#section" links scroll within the current page instead.
+article.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]')
+  const href = a?.getAttribute('href')
+  if (!href || href.startsWith('#/')) return
+  e.preventDefault()
+  document.getElementById(href.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+})
 
 window.addEventListener('hashchange', route)
 route()

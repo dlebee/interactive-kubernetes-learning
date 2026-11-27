@@ -1,17 +1,18 @@
-# Podyssey ⬡
+# Interactive Kubernetes Learning
 
-**Kubernetes, one pod at a time.** An open-source, interactive course that takes you from containers to clusters,
+By David Lebee. An open-source, interactive course that teaches Kubernetes,
 right in your browser. No cluster, no install: every lab is simulated client-side.
+
+**Live site:** https://dlebee.github.io/interactive-kubernetes-learning/
 
 ## Lessons
 
-| # | Lesson | Lab |
-|---|---|---|
-| 01 | Why Kubernetes? | Build a container (image, env, ports, volumes) · life with and without an orchestrator |
-| 02 | The Pod | Design a multi-container Pod with sidecars · delete a bare Pod |
-| 03 | The Cluster | Schedule Pods onto worker nodes · watch a node fail |
-| 04 | kubectl | A simulated terminal: imperative vs. declarative |
-| 05+ | Deployments, Services, ConfigMaps & Secrets | *coming soon* |
+| Lesson | What you see |
+|---|---|
+| Why Kubernetes? | A bit of container history · life with and without an orchestrator |
+| The Cluster | A host dying · system vs. worker nodes · desired state, animated |
+| kubectl | A simulated terminal: imperative vs. declarative |
+| Pods | One container · env vars · an oauth2-proxy sidecar · deleting a bare Pod |
 
 ## Run locally
 
@@ -39,19 +40,20 @@ under `/<repo>/` without extra config.
 src/
   main.ts            app shell: sidebar, hamburger nav, hash router, progress
   style.css          brand tokens + components
-  config.ts          site name, tagline, repo link
+  config.ts          site name, author, repo link
   lessons/           one file per lesson; the sidebar tree lives in lessons/index.ts
   sim/cluster.ts     tiny simulated cluster (nodes, scheduler, bare pods)
   ui/dom.ts          small DOM helpers
-BRAND.md             brand kit: name, logo, colors, type, voice, lesson anatomy
+  ui/anim.ts         auto-playing animation helpers
+STYLE_GUIDE.md       colors, type, writing rules, lesson anatomy
 ```
 
 ## Contributing
 
 Issues and PRs are welcome: new lessons, fixes to explanations, accessibility. Please follow the lesson anatomy and
-voice in [BRAND.md](BRAND.md) and keep simulated `kubectl` output faithful to the real thing.
+writing rules in [STYLE_GUIDE.md](STYLE_GUIDE.md) and keep simulated `kubectl` output faithful to the real thing.
 
 ## License
 
-[MIT](LICENSE). Kubernetes® is a registered trademark of The Linux Foundation. Podyssey is an independent project and
+[MIT](LICENSE). Kubernetes® is a registered trademark of The Linux Foundation. This is an independent project and
 is not affiliated with or endorsed by the CNCF.

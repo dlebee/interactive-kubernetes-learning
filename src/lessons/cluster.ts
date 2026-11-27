@@ -1,8 +1,8 @@
 import type { Lesson } from './types.ts'
-import { $, logLine, clock } from '../ui/dom.ts'
-import { SimCluster } from '../sim/cluster.ts'
+import { $ } from '../ui/dom.ts'
+import { autoplay, caption, status } from '../ui/anim.ts'
 
-const POD_NAMES = ['web', 'api', 'cache', 'worker', 'auth', 'search', 'billing', 'mailer', 'cron', 'chat']
+const SVG_NS = 'http://www.w3.org/2000/svg'
 
 export const cluster: Lesson = {
   id: 'cluster',
@@ -11,158 +11,293 @@ export const cluster: Lesson = {
     root.innerHTML = `
       <span class="eyebrow">Core concepts</span>
       <h1>The <span class="grad-text">Cluster</span></h1>
-      <p class="lead">Pods have to run somewhere. In Kubernetes that "somewhere" is a <strong>cluster</strong>: a group
-      of machines that Kubernetes treats as one big pool of compute.</p>
+      <p class="lead">Orchestrating containers means running them <em>somewhere</em>. Kubernetes runs them on a
+      group of machines that work together: a <strong>cluster</strong>.</p>
 
-      <h2>Two kinds of machines</h2>
-      <div class="cards">
-        <div class="card" style="border-color:var(--nebula-violet)"><span class="icon">🧠</span><h4>Control plane (system nodes)</h4>
-          <p>The brain. It stores the desired state, decides where Pods go, and watches that everything matches. You talk to it; it talks to the workers.</p></div>
-        <div class="card" style="border-color:var(--helm-blue)"><span class="icon">🖥️</span><h4>Worker nodes</h4>
-          <p>The muscle. Each worker runs an agent (the <em>kubelet</em>) plus a container runtime, and actually runs your Pods.</p></div>
-      </div>
+      <h2 id="cluster-hosts"><span class="step">1</span>Containers need hosts</h2>
+      <p>Every container runs on a machine. In Kubernetes, a machine in the cluster is called a <strong>node</strong>.
+      You <em>can</em> run everything on a single node. The problem: if that node dies, every container on it dies
+      with it.</p>
 
-      <div class="callout">
-        <span class="callout-title">Keep the control plane a black box for now</span>
-        What happens inside the control plane falls a bit outside the scope for newcomers, and on managed
-        Kubernetes (EKS, GKE, AKS) you never even see those machines. For now, treat it as <em>"the API you send
-        requests to"</em>.
-        <details style="margin-top:.5rem"><summary style="cursor:pointer">Curious anyway? Peek inside</summary>
-          <ul style="margin:.5rem 0 0">
-            <li><strong>kube-apiserver</strong>: the front door. Every request, from you or from inside the cluster, goes through it.</li>
-            <li><strong>etcd</strong>: a database holding the cluster's desired and current state.</li>
-            <li><strong>kube-scheduler</strong>: picks a worker node for each new Pod.</li>
-            <li><strong>kube-controller-manager</strong>: runs the control loops that keep reality matching the desired state.</li>
-          </ul>
-        </details>
-      </div>
-
-      <section class="lab" id="lab-cluster">
-        <div class="lab-head"><span class="badge">LAB</span><strong>Run Pods on a cluster</strong>
-          <span class="chip" style="margin-left:auto" data-k="summary"></span>
+      <section class="lab" id="lab-hosts">
+        <div class="lab-head"><span class="badge">WATCH</span><strong>One host vs. three</strong>
+          <span class="chip" style="margin-left:auto" data-k="status"></span>
         </div>
         <div class="lab-body">
-          <div class="row" style="margin-bottom:1rem">
-            <button class="btn primary" data-act="pod">＋ Create a Pod</button>
-            <button class="btn" data-act="node">＋ Add worker node</button>
-            <button class="btn danger" data-act="fail">🔥 A node fails</button>
-            <button class="btn ghost" data-act="reset">↺ Reset</button>
-          </div>
-          <div data-k="diagram"></div>
-          <div class="log" data-k="log"><div>Click "Create a Pod" and watch the scheduler place it.</div></div>
+          <svg class="viz" viewBox="0 0 640 250" role="img" aria-label="Animation: a single host dies and takes every container with it; with three hosts, containers move to the survivors"></svg>
+          <p class="viz-caption" data-k="caption" aria-live="polite"></p>
         </div>
       </section>
 
-      <h3>What to notice</h3>
-      <ul>
-        <li>You never pick the node. You ask the control plane for a Pod and the <strong>scheduler</strong> chooses a worker with room.</li>
-        <li>Adding a worker adds capacity. That's how clusters grow from 3 nodes to 3,000.</li>
-        <li>When a node fails, its <strong>bare Pods are lost</strong>. Same lesson as before: something has to recreate them.</li>
-      </ul>
+      <div class="callout tip">
+        <span class="callout-title">Why three?</span>
+        With several nodes, losing one isn't an outage: its containers start again on the nodes that are left.
+        Three is a common starting point, because you can lose one and keep running. This is called
+        <strong>high availability</strong>. We'll come back to it later.
+      </div>
 
-      <p>One question left: <em>how</em> do you send requests to the control plane? With a command-line tool.</p>
+      <h2 id="cluster-nodes"><span class="step">2</span>Two kinds of nodes</h2>
+      <div class="cards">
+        <div class="card" style="border-color:var(--nebula-violet)"><span class="icon">🧠</span><h4>System nodes</h4>
+          <p>Host the <strong>API</strong> you talk to and the <strong>database</strong> that stores the cluster's state.
+          Your containers don't run here.</p></div>
+        <div class="card" style="border-color:var(--helm-blue)"><span class="icon">🖥️</span><h4>Worker nodes</h4>
+          <p>Host your <strong>workloads</strong>: your containers. Need more room? Add more workers.</p></div>
+      </div>
+      <p>Together, the system nodes are called the <strong>control plane</strong>.</p>
+
+      <h2 id="cluster-state"><span class="step">3</span>Talking to the control plane</h2>
+      <p>You never log into a worker to start a container. You tell the <strong>control plane</strong> what you want,
+      and it stores that as the <strong>desired state</strong>. The workers make sure that state is respected.</p>
+
+      <section class="lab" id="lab-state">
+        <div class="lab-head"><span class="badge">WATCH</span><strong>Changing the desired state</strong>
+          <span class="chip" style="margin-left:auto" data-k="status"></span>
+        </div>
+        <div class="lab-body">
+          <svg class="viz" viewBox="0 0 680 370" role="img" aria-label="Animation: you send a desired number of containers to the control plane, it stores it, and worker nodes make it happen"></svg>
+          <p class="viz-caption" data-k="caption" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <div class="callout tip">
+        <span class="callout-title">What just happened?</span>
+        Nobody touched a container directly. Only the <strong>desired state</strong> changed, and the cluster made
+        reality match it. When a container crashed, nobody had to ask: reality no longer matched the desired state,
+        so it was fixed. That loop (compare, then fix) is the heart of Kubernetes.
+      </div>
+
+      <p>Next: how do you actually talk to the control plane? With a command-line tool.</p>
     `
-    return clusterLab($(root, '#lab-cluster'))
+    const a = hostsLab($(root, '#lab-hosts'))
+    const b = stateLab($(root, '#lab-state'))
+    return () => {
+      a()
+      b()
+    }
   },
 }
 
-function clusterLab(lab: HTMLElement): () => void {
-  let sim = new SimCluster(3)
-  let off = sim.on(render)
-  const log = $(lab, '[data-k=log]')
-  let n = 0
 
-  function render() {
-    const ready = sim.nodes.filter((x) => x.ready).length
-    $(lab, '[data-k=summary]').textContent = `${ready} node${ready === 1 ? '' : 's'} · ${sim.pods.length} pod${sim.pods.length === 1 ? '' : 's'}`
-    const pending = sim.pods.filter((p) => !p.node)
-    $(lab, '[data-k=diagram]').innerHTML = `
-      <div class="row" style="align-items:stretch;margin-bottom:.8rem;flex-wrap:nowrap">
-        <div class="card" style="padding:.7rem .9rem;flex:none;display:grid;place-items:center;text-align:center">
-          <div style="font-size:1.4rem">🧑‍💻</div><div style="font-size:.8rem">you<br/><code>kubectl</code></div>
-        </div>
-        <div style="display:grid;place-items:center;color:var(--text-muted);font-family:var(--font-mono);font-size:.75rem;padding:0 .3rem">──▶<br/>HTTPS</div>
-        <div class="card" style="flex:1;border:2px dashed var(--nebula-violet);padding:.7rem .9rem;background:color-mix(in srgb,var(--nebula-violet) 7%,var(--surface))">
-          <div class="row" style="justify-content:space-between">
-            <strong style="font-family:var(--font-display)">🧠 Control plane</strong>
-            <span class="chip">API server</span>
-          </div>
-          <div style="font-size:.8rem;color:var(--text-muted);margin-top:.3rem">Black box for now. Stores desired state, schedules Pods.</div>
-          ${pending.length ? `<div class="row" style="margin-top:.4rem">${pending.map((p) => `<span class="chip amber pop">⏳ ${p.name}: Pending</span>`).join('')}</div>` : ''}
-        </div>
-      </div>
-      <div style="text-align:center;color:var(--text-muted);font-size:.75rem;font-family:var(--font-mono);margin-bottom:.4rem">▼ schedules Pods onto ▼</div>
-      <div class="cards" style="margin:0">
-        ${sim.nodes
-          .map((node) => {
-            const pods = sim.pods.filter((p) => p.node === node.name)
-            return `<div class="card" style="padding:.8rem;${node.ready ? '' : 'opacity:.45;border-style:dashed'}">
-              <div class="row" style="justify-content:space-between;margin-bottom:.2rem">
-                <strong style="font-family:var(--font-display);font-size:.95rem">🖥️ ${node.name}</strong>
-                <span class="status ${node.ready ? '' : 'red'}"></span>
-              </div>
-              <div style="font-size:.72rem;color:var(--text-muted);margin-bottom:.5rem">${node.ready ? 'kubelet · containerd' : 'NotReady'}</div>
-              <div class="row">${
-                pods
-                  .map(
-                    (p) =>
-                      `<span class="chip ${p.status === 'Running' ? 'teal' : p.status === 'Terminating' ? 'red' : 'amber'} pop">⬡ ${p.name}</span>`,
-                  )
-                  .join('') || `<span style="font-size:.8rem;color:var(--text-muted)">${node.ready ? 'no pods' : ''}</span>`
-              }</div>
-            </div>`
-          })
-          .join('')}
-      </div>`
+/* --------------------------------------------------------------------------
+   Animation 1: one host vs three
+   -------------------------------------------------------------------------- */
+
+function hostsLab(lab: HTMLElement): () => void {
+  const svg = $<SVGSVGElement>(lab, 'svg')
+  const COUNT = 6
+  let hostCount = 1
+  let alive: boolean[] = []
+  let ctrs: { id: number; host: number; down: boolean }[] = []
+
+  const hostW = () => (hostCount === 1 ? 600 : 190)
+  const hostX = (i: number) => (hostCount === 1 ? 20 : 20 + i * 210)
+
+  function slot(c: (typeof ctrs)[number]) {
+    const cols = hostCount === 1 ? 6 : 3
+    const k = ctrs.filter((o) => o.host === c.host && o.id < c.id).length
+    const cell = (hostW() - 20) / cols
+    return { x: hostX(c.host) + 10 + (k % cols) * cell + (cell - 36) / 2, y: 105 + Math.floor(k / cols) * 52 }
   }
 
-  const onClick = (e: Event) => {
-    const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act
-    switch (act) {
-      case 'pod': {
-        const base = POD_NAMES[n % POD_NAMES.length]
-        const name = n < POD_NAMES.length ? base : `${base}-${Math.floor(n / POD_NAMES.length) + 1}`
-        n++
-        const p = sim.createPod(name, [{ name, image: 'nginx:1.27', env: {} }], true)
-        logLine(log, `[${clock()}] API server: stored Pod "${name}" (Pending)`)
-        window.setTimeout(() => {
-          if (p.node) logLine(log, `[${clock()}] scheduler: ${name} → ${p.node}`, 'ok')
-          else logLine(log, `[${clock()}] scheduler: no ready node for ${name}. It stays Pending.`, 'warn')
-        }, 450)
-        break
-      }
-      case 'node': {
-        const node = sim.addNode()
-        logLine(log, `[${clock()}] ${node.name} joined the cluster`, 'ok')
-        break
-      }
-      case 'fail': {
-        const ready = sim.nodes.filter((x) => x.ready)
-        if (!ready.length) return logLine(log, 'All nodes are already down. Add one!', 'warn')
-        const busiest = ready.sort(
-          (a, b) => sim.pods.filter((p) => p.node === b.name).length - sim.pods.filter((p) => p.node === a.name).length,
-        )[0]
-        const lost = sim.failNode(busiest.name)
-        logLine(log, `[${clock()}] 🔥 ${busiest.name} is NotReady`, 'err')
-        if (lost.length) logLine(log, `    bare Pods lost forever: ${lost.join(', ')}`, 'err')
-        break
-      }
-      case 'reset':
-        off()
-        sim.dispose()
-        sim = new SimCluster(3)
-        off = sim.on(render)
-        n = 0
-        logLine(log, '— reset —')
-        break
+  function setup(n: number) {
+    hostCount = n
+    alive = Array(n).fill(true)
+    ctrs = Array.from({ length: COUNT }, (_, id) => ({ id, host: id % n, down: false }))
+    svg.innerHTML =
+      alive
+        .map(
+          (_, i) => `<g class="host">
+            <rect x="${hostX(i)}" y="40" width="${hostW()}" height="190" rx="16" />
+            <text x="${hostX(i) + 16}" y="70" class="svg-sub">host ${i + 1}</text>
+          </g>`,
+        )
+        .join('') + ctrs.map((c) => `<g class="ctr" data-id="${c.id}"><rect width="36" height="36" rx="8" /></g>`).join('')
+    update()
+  }
+
+  function update() {
+    for (const c of ctrs) {
+      const el = svg.querySelector<SVGGElement>(`.ctr[data-id="${c.id}"]`)!
+      const { x, y } = slot(c)
+      el.style.transform = `translate(${x}px, ${y}px)`
+      el.classList.toggle('down', c.down)
     }
-    render()
+    svg.querySelectorAll('.host').forEach((g, i) => g.classList.toggle('dead', !alive[i]))
+    const up = ctrs.filter((c) => !c.down).length
+    status(lab, `${up}/${COUNT} running`, up === COUNT ? 'teal' : up === 0 ? 'red' : 'amber')
   }
 
-  lab.addEventListener('click', onClick)
-  render()
-  return () => {
-    sim.dispose()
-    lab.removeEventListener('click', onClick)
+  function kill(h: number) {
+    alive[h] = false
+    ctrs.filter((c) => c.host === h).forEach((c) => (c.down = true))
+    update()
   }
+
+  function moveToSurvivors() {
+    const survivors = alive.map((a, i) => (a ? i : -1)).filter((i) => i >= 0)
+    for (const c of ctrs.filter((c) => c.down)) {
+      c.host = survivors.sort((a, b) => ctrs.filter((o) => o.host === a).length - ctrs.filter((o) => o.host === b).length)[0]
+      c.down = false
+    }
+    update()
+  }
+
+  return autoplay(lab, async (pause) => {
+    setup(1)
+    caption(lab, 'One host running all the containers.')
+    if (!(await pause(2200))) return
+    kill(0)
+    caption(lab, 'The host dies, and every container dies with it. Total outage.')
+    if (!(await pause(3000))) return
+    setup(3)
+    caption(lab, 'Now the same containers are spread over three hosts.')
+    if (!(await pause(2200))) return
+    kill(2)
+    caption(lab, 'Host 3 dies. Its containers go down…')
+    if (!(await pause(1600))) return
+    moveToSurvivors()
+    caption(lab, '…and start again on the hosts that are left. No outage.')
+    await pause(3400)
+  })
+}
+
+/* --------------------------------------------------------------------------
+   Animation 2: you → control plane (desired state) → workers
+   -------------------------------------------------------------------------- */
+
+function stateLab(lab: HTMLElement): () => void {
+  const svg = $<SVGSVGElement>(lab, 'svg')
+  let desired = 3
+  let workers: { id: number; down: boolean }[][] = []
+  let nextId = 0
+
+  const YOU = { x: 20, y: 45, w: 120, h: 70 }
+  const CP = { x: 250, y: 30, w: 410, h: 100 }
+  const W = (i: number) => ({ x: 20 + i * 220, y: 210, w: 200, h: 140 })
+  const center = (b: { x: number; y: number; w: number; h: number }) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 })
+
+  function build() {
+    const cp = center(CP)
+    svg.innerHTML = `
+      <path class="wire" d="M${YOU.x + YOU.w} ${center(YOU).y} L${CP.x} ${center(YOU).y}" />
+      ${[0, 1, 2].map((i) => `<path class="wire" d="M${cp.x} ${CP.y + CP.h} L${center(W(i)).x} ${W(i).y}" />`).join('')}
+      <g class="box you">
+        <rect x="${YOU.x}" y="${YOU.y}" width="${YOU.w}" height="${YOU.h}" rx="14" />
+        <text x="${center(YOU).x}" y="${center(YOU).y + 5}" text-anchor="middle" class="svg-title">You</text>
+      </g>
+      <g class="box cp">
+        <rect x="${CP.x}" y="${CP.y}" width="${CP.w}" height="${CP.h}" rx="16" />
+        <text x="${CP.x + 18}" y="${CP.y + 28}" class="svg-sub">control plane</text>
+        <text x="${CP.x + 18}" y="${CP.y + 70}" class="svg-big">desired: <tspan data-k="db"></tspan></text>
+      </g>
+      ${[0, 1, 2]
+        .map(
+          (i) => `<g class="box worker">
+            <rect x="${W(i).x}" y="${W(i).y}" width="${W(i).w}" height="${W(i).h}" rx="16" />
+            <text x="${W(i).x + 16}" y="${W(i).y + 26}" class="svg-sub">worker ${i + 1}</text>
+            <g data-worker="${i}"></g>
+          </g>`,
+        )
+        .join('')}`
+  }
+
+  function renderDb(flash: boolean) {
+    svg.querySelector('[data-k=db]')!.textContent = String(desired)
+    if (!flash) return
+    const t = svg.querySelector('.svg-big')!
+    t.classList.remove('flash')
+    void (t as SVGElement).getBoundingClientRect()
+    t.classList.add('flash')
+  }
+
+  function renderWorkers() {
+    workers.forEach((list, i) => {
+      const g = svg.querySelector(`[data-worker="${i}"]`)!
+      const w = W(i)
+      const existing = new Map([...g.children].map((el) => [Number((el as SVGElement).dataset.id), el as SVGGElement]))
+      list.forEach((c, k) => {
+        let el = existing.get(c.id)
+        existing.delete(c.id)
+        if (!el) {
+          el = document.createElementNS(SVG_NS, 'g') as SVGGElement
+          el.dataset.id = String(c.id)
+          el.classList.add('ctr', 'pop')
+          el.innerHTML = '<rect width="32" height="32" rx="8" />'
+          g.append(el)
+        }
+        el.classList.toggle('down', c.down)
+        el.style.transform = `translate(${w.x + 22 + (k % 4) * 42}px, ${w.y + 48 + Math.floor(k / 4) * 42}px)`
+      })
+      for (const el of existing.values()) {
+        el.classList.add('vanish')
+        setTimeout(() => el.remove(), 350)
+      }
+    })
+    const actual = workers.flat().filter((c) => !c.down).length
+    const synced = actual === desired
+    status(lab, `desired ${desired} · running ${actual}`, synced ? 'teal' : 'amber')
+  }
+
+  async function packet(from: { x: number; y: number }, to: { x: number; y: number }, ms: number, cls = '') {
+    const c = document.createElementNS(SVG_NS, 'circle')
+    c.setAttribute('r', '6')
+    c.setAttribute('class', `packet ${cls}`)
+    svg.append(c)
+    await c
+      .animate([{ transform: `translate(${from.x}px, ${from.y}px)` }, { transform: `translate(${to.x}px, ${to.y}px)` }], {
+        duration: ms,
+        easing: 'ease-in-out',
+        fill: 'forwards',
+      })
+      .finished.catch(() => {})
+    c.remove()
+  }
+
+  function spread(n: number) {
+    const per = [0, 1, 2].map((i) => Math.floor(n / 3) + (i < n % 3 ? 1 : 0))
+    workers = workers.map((list, i) => {
+      const keep = list.slice(0, per[i])
+      while (keep.length < per[i]) keep.push({ id: nextId++, down: false })
+      return keep
+    })
+    renderWorkers()
+  }
+
+  async function ask(n: number, pause: (ms: number) => Promise<boolean>) {
+    caption(lab, `You tell the control plane: "I want ${n} containers."`)
+    await packet({ x: YOU.x + YOU.w, y: center(YOU).y }, { x: CP.x, y: center(YOU).y }, 900)
+    desired = n
+    renderDb(true)
+    renderWorkers()
+    caption(lab, 'The control plane saves it as the desired state.')
+    if (!(await pause(1500))) return false
+    caption(lab, 'The workers see the change…')
+    const cp = center(CP)
+    await Promise.all([0, 1, 2].map((i) => packet({ x: cp.x, y: CP.y + CP.h }, { x: center(W(i)).x, y: W(i).y }, 900, 'down-packet')))
+    spread(n)
+    caption(lab, `…and make it happen: ${n} running.`)
+    return pause(2200)
+  }
+
+  return autoplay(lab, async (pause) => {
+    desired = 3
+    workers = [[], [], []]
+    build()
+    renderDb(false)
+    spread(3)
+    caption(lab, 'The control plane holds the desired state: 3 containers. The workers run them.')
+    if (!(await pause(2600))) return
+    if (!(await ask(6, pause))) return
+    const victim = workers[1][0]
+    victim.down = true
+    renderWorkers()
+    caption(lab, 'A container crashes. Now reality doesn\'t match the desired state…')
+    if (!(await pause(1800))) return
+    workers[1] = workers[1].map((c) => (c === victim ? { id: nextId++, down: false } : c))
+    renderWorkers()
+    caption(lab, '…so it gets replaced automatically. Nobody had to ask.')
+    if (!(await pause(2600))) return
+    if (!(await ask(2, pause))) return
+  })
 }

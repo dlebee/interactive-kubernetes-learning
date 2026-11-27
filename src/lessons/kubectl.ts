@@ -37,8 +37,14 @@ export const kubectl: Lesson = {
       <span class="eyebrow">Core concepts</span>
       <h1><span class="grad-text">kubectl</span>: talking to the cluster</h1>
       <p class="lead">To interact with a cluster you need a CLI. It's called <code>kubectl</code> (say "kube-control",
-      "kube-C-T-L" or "kube-cuddle", all are fine). Every <code>kubectl</code> command is really just an HTTPS request to the
-      control plane's API server.</p>
+      "kube-C-T-L" or "kube-cuddle", all are fine). Every <code>kubectl</code> command is a request to the control
+      plane's API.</p>
+
+      <div class="callout">
+        <span class="callout-title">You'll see the word "Pod" here</span>
+        For now, read <strong>Pod</strong> as "a container running in the cluster". The next lesson explains
+        exactly what a Pod is.
+      </div>
 
       <h2>Two ways to use it</h2>
       <div class="cards">
@@ -91,10 +97,10 @@ kubectl delete pod web</pre></div>
         <li><code>kubectl</code> sends requests to the control plane. It never talks to nodes directly.</li>
         <li><strong>Imperative</strong>: you say what <em>to do</em>. <strong>Declarative</strong>: you say what you <em>want</em>.</li>
         <li><code>apply</code> is idempotent: run it once or ten times, you get the same result.</li>
-        <li>Most of a Pod's spec can't be changed after creation (the image is an exception). That's one more hint that
-          Pods are meant to be <em>replaced</em>, not edited.</li>
+        <li>Most of a Pod can't be changed after it's created (the image is an exception). Pods are meant to be
+          <em>replaced</em>, not edited.</li>
       </ul>
-      <p>Coming next: <strong>Deployments</strong>, the thing that finally recreates our Pods when they disappear.</p>
+      <p>Next: what is a Pod, exactly?</p>
     `
     return kubectlLab($(root, '#lab-kubectl'))
   },
@@ -367,7 +373,7 @@ function kubectlLab(lab: HTMLElement): () => void {
 
   input.addEventListener('keydown', onKey)
   term.addEventListener('click', focus)
-  print('Connected to cluster "podyssey-lab" (2 worker nodes). Type help to get started.', '#9aa4c4')
+  print('Connected to cluster "learning-lab" (2 worker nodes). Type help to get started.', '#9aa4c4')
   renderMissions()
   return () => {
     sim.dispose()
