@@ -5,14 +5,28 @@ right in your browser. No cluster, no install: every lab is simulated client-sid
 
 **Live site:** https://dlebee.github.io/interactive-kubernetes-learning/
 
-## Lessons
+## What's inside
 
-| Lesson | What you see |
-|---|---|
-| Why Kubernetes? | A bit of container history · life with and without an orchestrator |
-| The Cluster | A host dying · system vs. worker nodes · desired state, animated |
-| kubectl | A simulated terminal: imperative vs. declarative |
-| Pods | One container · env vars · an oauth2-proxy sidecar · deleting a bare Pod |
+Every lesson pairs a short explanation with auto-playing animations, and every YAML example is a complete manifest.
+
+- **Getting started:** Introduction · Why Kubernetes?
+- **Core concepts:** The Cluster · kubectl · Pods · Labels & annotations · Deployments · Services · Namespaces
+- **Configuration & secrets:** ConfigMaps · Secrets
+- **Workloads:** Deployments · DaemonSets · StatefulSets · Jobs & CronJobs
+- **CLI:** Looking around · Changing things · Getting inside a Pod · Working with nodes · Switching clusters · Troubleshooting
+- **Getting traffic in:** Introduction · NodePort Service · LoadBalancer Service · Ingress · Gateway API
+- **Storage:** PersistentVolumeClaims · StorageClasses
+- **Where Pods run:** Node selectors · Node affinity · Pod affinity & anti-affinity
+- **Helm:** Helm charts · helm diff
+- **GitOps:** GitOps · Argo CD · Argo CD topologies
+- **Advanced topics:** Requests & limits · Probes · Init containers · Taints & tolerations · Custom resources (CRDs) ·
+  Finalizers · Writing a controller (Go, TypeScript, Metacontroller) · Admission webhooks ·
+  Add-ons (Ingress controllers, Gateway API implementations, sidecar add-ons, cert-manager, metrics-server)
+- **Security:** ServiceAccounts · RBAC · Network policies · Security context
+- **Autoscaling:** Horizontal Pod Autoscaler · Vertical Pod Autoscaler
+- **Monitoring:** Metrics, logs and traces · Monitoring tools
+- **Useful tools:** k8s-buddy, k9s, Freelens, Lens, Aptakube
+- **Maintenance:** Kubernetes upgrades · Keeping add-ons compatible
 
 ## Run locally
 
@@ -38,13 +52,17 @@ under `/<repo>/` without extra config.
 
 ```
 src/
-  main.ts            app shell: sidebar, hamburger nav, hash router, progress
-  style.css          brand tokens + components
+  main.ts            app shell: sidebar, hamburger nav, hash router (#/page and #/page#section)
+  style.css          design tokens + components
   config.ts          site name, author, repo link
-  lessons/           one file per lesson; the sidebar tree lives in lessons/index.ts
-  sim/cluster.ts     tiny simulated cluster (nodes, scheduler, bare pods)
+  lessons/           one file per lesson (or a few related ones); the sidebar tree lives in lessons/index.ts
+  sim/cluster.ts     tiny simulated cluster used by the kubectl terminal lab
+  ui/anim.ts         auto-playing animation helpers (pause when off screen)
+  ui/board.ts        the "scheduler places Pods on nodes" diagram used by the scheduling lessons
   ui/dom.ts          small DOM helpers
-  ui/anim.ts         auto-playing animation helpers
+public/
+  logo.svg           "Kube" with a graduation cap, next to the site name
+  favicon.svg        "Kube" without the cap, for the browser tab
 STYLE_GUIDE.md       colors, type, writing rules, lesson anatomy
 ```
 
