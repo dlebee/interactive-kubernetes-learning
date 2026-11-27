@@ -172,7 +172,7 @@ export const nav: NavSection[] = [
         ],
       },
       { title: 'Admission webhooks', lesson: webhooks, blurb: 'Changing or refusing objects before they are saved.' },
-      { title: 'Workload identity federation', lesson: oidcIssuer, blurb: 'The cluster as an OIDC issuer, so Pods sign in to clouds and other services with no stored secret.' },
+      { title: 'Cluster as an OAuth2 issuer', lesson: oidcIssuer, blurb: 'OIDC federation: clouds and other services trust your cluster\'s tokens, so Pods need no stored secret.' },
       {
         title: 'Add-ons',
         lesson: addons,

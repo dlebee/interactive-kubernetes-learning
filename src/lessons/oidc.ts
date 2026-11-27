@@ -7,16 +7,18 @@ const A = (href: string, text: string) => `<a href="${href}" target="_blank" rel
 
 export const oidcIssuer: Lesson = {
   id: 'oidc-issuer',
-  title: 'Workload identity federation',
+  title: 'Cluster as an OAuth2 issuer',
   render(root) {
     root.innerHTML = `
       <span class="eyebrow">Advanced topics</span>
-      <h1>Your cluster as an <span class="grad-text">identity provider</span></h1>
-      <p class="lead">A Pod that reads from a cloud secret store or bucket has to prove who it is. The old way is a
-      password, a <em>client secret</em> or access key, stored in a Kubernetes Secret. The better way: let the
-      outside service <strong>trust your cluster</strong>, so the Pod signs in with the ServiceAccount token it
-      already has. No secret to store, leak or rotate. This is called <strong>workload identity federation</strong>,
-      and it works with any service that speaks OpenID Connect.</p>
+      <h1>Your cluster as an <span class="grad-text">OAuth2 issuer</span></h1>
+      <p class="lead">Kubernetes already hands out signed tokens: every Pod gets one for its ServiceAccount. Publish
+      the cluster's public keys, and it becomes an <strong>OAuth 2.0 / OpenID Connect issuer</strong>, just like
+      Google or GitHub when you "sign in with" them. Any service that supports OIDC can then <strong>federate</strong>
+      with your cluster: trust its tokens, and swap them for its own.</p>
+      <p>The big win: a Pod that reads from a cloud secret store or bucket no longer needs a password, a <em>client
+      secret</em> or access key, stored in a Kubernetes Secret. It signs in with the token it already has. Nothing to
+      store, leak or rotate. This is often called <strong>workload identity federation</strong>.</p>
 
       <h2 id="oidc-token"><span class="step">1</span>A ServiceAccount token is already an ID card</h2>
       <p>The token Kubernetes mounts into a Pod (see <a href="#/serviceaccount">ServiceAccounts</a>) is a
@@ -35,10 +37,10 @@ export const oidcIssuer: Lesson = {
       <p>Inside the cluster, only the API server checks these tokens. The trick is letting <em>someone else</em> check
       them too.</p>
 
-      <h2 id="oidc-issuer"><span class="step">2</span>Publishing the issuer</h2>
-      <p>The API server can act as an <strong>OpenID Connect (OIDC) issuer</strong>. OIDC is the sign-in layer built
-      on top of OAuth 2.0, the same thing behind "Sign in with Google". An issuer publishes two small public
-      documents under its URL:</p>
+      <h2 id="oidc-issuer"><span class="step">2</span>Becoming an issuer</h2>
+      <p>The API server can act as an <strong>OpenID Connect (OIDC) issuer</strong>. OIDC is the identity layer of
+      OAuth 2.0: OAuth 2.0 says how tokens are handed out, OIDC adds a standard way to say <em>who</em> a token is
+      about, and to check it. An issuer publishes two small public documents under its URL:</p>
       <table class="simple">
         <thead><tr><th>Document</th><th>What it says</th></tr></thead>
         <tbody>

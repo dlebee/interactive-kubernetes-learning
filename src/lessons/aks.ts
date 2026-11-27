@@ -569,7 +569,7 @@ export const aksWorkloadId: Lesson = {
       <span class="eyebrow">Cloud providers · Azure</span>
       <h1>Workload ID on <span class="grad-text">AKS</span></h1>
       <p class="lead"><strong>Microsoft Entra Workload ID</strong> is Azure's take on
-      <a href="#/oidc-issuer">workload identity federation</a>: AKS publishes the cluster's OIDC issuer, Entra ID
+      federation with <a href="#/oidc-issuer">the cluster as an OAuth2 issuer</a>: AKS publishes the cluster's OIDC issuer, Entra ID
       trusts it, and a Pod trades its ServiceAccount token for an Azure token. No client secret anywhere.</p>
 
       <h2 id="wi-flow"><span class="step">1</span>The exchange, with Azure names</h2>

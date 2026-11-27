@@ -73,8 +73,8 @@ metadata:
       </div>
       <blockquote>
         On a cloud, a ServiceAccount can also be linked to a cloud identity, so a Pod can reach cloud services like a
-        storage account without any stored password. This is called
-        <a href="#/oidc-issuer">workload identity federation</a>.
+        storage account without any stored password. See
+        <a href="#/oidc-issuer">the cluster as an OAuth2 issuer</a>.
       </blockquote>
       <p>Next: RBAC, deciding what an identity is allowed to do.</p>
     `
