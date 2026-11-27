@@ -1360,3 +1360,32 @@ table.simple.projects .chip {
   opacity: 0.3;
   text-decoration: line-through;
 }
+
+/* Analytics consent */
+.consent {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 50;
+  max-width: 360px;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-size: 0.88rem;
+}
+.consent p {
+  margin: 0 0 0.75rem;
+}
+.consent-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+@media (max-width: 600px) {
+  .consent {
+    left: 1rem;
+    max-width: none;
+  }
+}

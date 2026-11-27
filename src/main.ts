@@ -2,6 +2,7 @@ import './style.css'
 import { nav, lessons, styleGuidePage, homePage, flatNav } from './lessons/index.ts'
 import type { Lesson, NavItem } from './lessons/types.ts'
 import { SITE_NAME, AUTHOR, AUTHOR_URL, REPO_URL, GITHUB_ICON } from './config.ts'
+import { initAnalytics, trackPage, showBanner, analyticsEnabled } from './analytics.ts'
 
 const logo = `${import.meta.env.BASE_URL}logo.svg`
 
@@ -30,6 +31,7 @@ app.innerHTML = `
       <nav class="nav"></nav>
       <div class="sidebar-footer">
         <a href="#/style-guide">Style guide</a>
+        ${analyticsEnabled ? '<a href="#" data-k="consent">Cookie preferences</a>' : ''}
         <a href="${REPO_URL}" target="_blank" rel="noopener">${GITHUB_ICON} Contribute on GitHub ↗</a>
       </div>
     </aside>
@@ -105,6 +107,7 @@ function route() {
   const blurb = flatNav().find((e) => e.item.lesson === lesson)?.item.blurb
   metaDescription.content = lesson === homePage || !blurb ? defaultDescription : `${lesson.title}: ${blurb} ${defaultDescription}`
   setNavOpen(false)
+  if (!samePage) trackPage(lesson.id, document.title)
   const target = section && document.getElementById(section)
   if (target) target.scrollIntoView({ block: 'start' })
   else if (!samePage) window.scrollTo({ top: 0 })
@@ -119,5 +122,11 @@ article.addEventListener('click', (e) => {
   document.getElementById(href.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 })
 
+app.querySelector('[data-k=consent]')?.addEventListener('click', (e) => {
+  e.preventDefault()
+  showBanner()
+})
+
+initAnalytics()
 window.addEventListener('hashchange', route)
 route()
