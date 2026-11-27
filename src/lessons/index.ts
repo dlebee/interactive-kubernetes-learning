@@ -48,6 +48,7 @@ import { hpa, vpa } from './autoscaling.ts'
 import { taints } from './taints.ts'
 import { aksZones, aksDisks, aksNetwork } from './aks.ts'
 import { doks } from './doks.ts'
+import { oidcIssuer } from './oidc.ts'
 
 /**
  * The sidebar, and the order of the course. To add a lesson: write it in
@@ -171,6 +172,7 @@ export const nav: NavSection[] = [
         ],
       },
       { title: 'Admission webhooks', lesson: webhooks, blurb: 'Changing or refusing objects before they are saved.' },
+      { title: 'Workload identity federation', lesson: oidcIssuer, blurb: 'The cluster as an OIDC issuer: Pods sign in to Entra ID, AWS or Google with no stored secret.' },
       {
         title: 'Add-ons',
         lesson: addons,

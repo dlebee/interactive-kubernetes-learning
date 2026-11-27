@@ -93,7 +93,8 @@ let cleanup: void | (() => void)
 
 function route() {
   // "#/page" or "#/page#section"
-  const [id = '', section] = location.hash.replace(/^#\/?/, '').split('#')
+  // some apps rewrite the second "#" as "%23" when sharing, so accept that too
+  const [id = '', section] = location.hash.replace(/^#\/?/, '').replace(/%23/gi, '#').split('#')
   const lesson = id === styleGuidePage.id ? styleGuidePage : (lessons.find((l) => l.id === id) ?? homePage)
   const samePage = article.dataset.page === lesson.id
 

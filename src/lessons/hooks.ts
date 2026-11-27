@@ -357,7 +357,7 @@ spec:
       </div>
       <p>See ${K8S('reference/access-authn-authz/extensible-admission-controllers/', 'dynamic admission control')} and
       ${K8S('reference/access-authn-authz/validating-admission-policy/', 'validating admission policy')}.</p>
-      <p>Next: add-ons.</p>
+      <p>Next: letting Pods sign in to your cloud with no stored secret. A webhook plays a part there too.</p>
     `
     return whAnim($(root, '#lab-wh'))
   },
