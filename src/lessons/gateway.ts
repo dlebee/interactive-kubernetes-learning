@@ -110,7 +110,7 @@ spec:
         <a href="https://cloud.google.com/kubernetes-engine/docs/how-to/deploying-gateways" target="_blank" rel="noopener">GKE Gateway documentation</a>.
       </blockquote>
       <p>See <a href="#/gateway-impls">all the implementations</a>, open source and managed, in Add-ons.</p>
-      <p>Next: storage that outlives your Pods.</p>
+      <p>Next: ExternalDNS, so the names in your routes actually lead somewhere.</p>
     `
     return gwAnim($(root, '#lab-gw'))
   },

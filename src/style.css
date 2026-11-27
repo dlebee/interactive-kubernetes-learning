@@ -1267,3 +1267,96 @@ table.simple.projects .chip {
   color: var(--text);
   font-weight: 600;
 }
+
+/* Cloud providers: zones, disks and node limits */
+.viz .zone > rect {
+  fill: color-mix(in srgb, var(--helm-blue) 3%, transparent);
+  stroke: var(--border);
+  stroke-dasharray: 6 6;
+}
+.viz .disk > rect {
+  fill: color-mix(in srgb, var(--text-muted) 8%, transparent);
+  stroke: var(--border);
+  stroke-width: 1.2;
+  transition: stroke 0.4s, fill 0.4s;
+}
+.viz .disk.mounted > rect {
+  stroke: var(--pod-teal);
+  stroke-width: 2;
+  fill: color-mix(in srgb, var(--pod-teal) 14%, transparent);
+}
+.viz .disk.stuck > rect {
+  stroke: var(--signal-amber);
+  stroke-width: 2;
+  fill: color-mix(in srgb, var(--signal-amber) 10%, transparent);
+}
+.viz .mount {
+  stroke: var(--pod-teal);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 4;
+  fill: none;
+  transition: opacity 0.4s;
+}
+.viz .mover {
+  transition: transform 0.9s cubic-bezier(0.4, 0.1, 0.2, 1), opacity 0.4s;
+}
+.viz .pending > rect {
+  stroke: var(--signal-amber) !important;
+  stroke-dasharray: 4 4;
+}
+.viz .slot {
+  transition: fill 0.3s, stroke 0.3s;
+  fill: none;
+  stroke: var(--border);
+}
+.viz .slot.used {
+  fill: color-mix(in srgb, var(--nebula-violet) 35%, transparent);
+  stroke: color-mix(in srgb, var(--nebula-violet) 60%, var(--border));
+}
+.viz .slot.full {
+  fill: color-mix(in srgb, var(--crash-red) 30%, transparent);
+  stroke: var(--crash-red);
+}
+
+/* Home: the course outline */
+.outline {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1.25rem 1.75rem;
+  margin: 1rem 0 0.5rem;
+}
+.outline h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+}
+.outline ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9rem;
+}
+.outline ul ul {
+  padding-left: 0.85rem;
+  font-size: 0.85rem;
+}
+.outline li {
+  margin: 0.25rem 0;
+}
+.outline li > span {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+/* ExternalDNS: records in a DNS zone */
+.viz text.pre {
+  white-space: pre;
+}
+.viz .rec.new {
+  fill: var(--pod-teal);
+}
+.viz .rec.cm-line.gone {
+  opacity: 0.3;
+  text-decoration: line-through;
+}

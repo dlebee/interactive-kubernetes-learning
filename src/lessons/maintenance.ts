@@ -201,6 +201,7 @@ export const addonVersions: Lesson = {
         <code>targetRevision: v1.21.3</code>. You can review it, test it in a staging cluster first, and revert it if
         something breaks. (<a href="#/argocd#argo-app">Argo CD</a>)
       </div>
+      <p>Next: what's specific to each cloud, starting with Azure.</p>
     `
   },
 }

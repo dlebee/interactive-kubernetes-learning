@@ -1,11 +1,14 @@
 import './style.css'
-import { nav, lessons, styleGuidePage, homePage } from './lessons/index.ts'
+import { nav, lessons, styleGuidePage, homePage, flatNav } from './lessons/index.ts'
 import type { Lesson, NavItem } from './lessons/types.ts'
 import { SITE_NAME, AUTHOR, AUTHOR_URL, REPO_URL, GITHUB_ICON } from './config.ts'
 
 const logo = `${import.meta.env.BASE_URL}logo.svg`
 
 const app = document.querySelector<HTMLDivElement>('#app')!
+const defaultTitle = document.title
+const metaDescription = document.querySelector<HTMLMetaElement>('meta[name=description]')!
+const defaultDescription = metaDescription.content
 app.innerHTML = `
   <div class="shell">
     <header class="topbar">
@@ -98,7 +101,9 @@ function route() {
   }
 
   renderNav(lesson.id)
-  document.title = lesson === homePage ? SITE_NAME : `${lesson.title} · ${SITE_NAME}`
+  document.title = lesson === homePage ? defaultTitle : `${lesson.title} · ${SITE_NAME}`
+  const blurb = flatNav().find((e) => e.item.lesson === lesson)?.item.blurb
+  metaDescription.content = lesson === homePage || !blurb ? defaultDescription : `${lesson.title}: ${blurb} ${defaultDescription}`
   setNavOpen(false)
   const target = section && document.getElementById(section)
   if (target) target.scrollIntoView({ block: 'start' })

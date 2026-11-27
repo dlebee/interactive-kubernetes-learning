@@ -41,10 +41,13 @@ import { ingress } from './ingress.ts'
 import { loadBalancer } from './loadbalancer.ts'
 import { nodePort } from './nodeport.ts'
 import { gateway } from './gateway.ts'
+import { externalDns } from './externaldns.ts'
 import { styleGuide } from './styleguide.ts'
 import { securityContext } from './seccontext.ts'
 import { hpa, vpa } from './autoscaling.ts'
 import { taints } from './taints.ts'
+import { aksZones, aksDisks, aksNetwork } from './aks.ts'
+import { doks } from './doks.ts'
 
 /**
  * The sidebar, and the order of the course. To add a lesson: write it in
@@ -106,6 +109,7 @@ export const nav: NavSection[] = [
       { title: 'LoadBalancer Service', lesson: loadBalancer, blurb: 'One line in a Service, and your cloud gives it a public address.' },
       { title: 'Ingress', lesson: ingress, blurb: 'Rules, a controller that follows them, and the path of a request.' },
       { title: 'Gateway API', lesson: gateway, blurb: 'The successor to Ingress, split into pieces different teams can own.' },
+      { title: 'ExternalDNS', lesson: externalDns, blurb: 'DNS records written for you from Services, Ingresses and routes.' },
     ],
   },
   {
@@ -213,6 +217,20 @@ export const nav: NavSection[] = [
     items: [
       { title: 'Kubernetes upgrades', lesson: upgrades, blurb: 'Versions, cloud support windows, and the upgrade order.' },
       { title: 'Keeping add-ons compatible', lesson: addonVersions, blurb: 'Compatibility ranges, removed APIs, and a safe order.' },
+    ],
+  },
+  {
+    title: 'Cloud providers',
+    items: [
+      {
+        title: 'Azure (AKS)',
+        children: [
+          { title: 'Zones & disks', lesson: aksZones, blurb: 'Availability zones, and LRS vs. ZRS disks.' },
+          { title: 'Disk speed & node sizes', lesson: aksDisks, blurb: 'IOPS, VM limits, disks per node, and picking a size.' },
+          { title: 'IPs & DNS', lesson: aksNetwork, blurb: 'DNS labels for public IPs, and running out of addresses.' },
+        ],
+      },
+      { title: 'DigitalOcean (DOKS)', lesson: doks, blurb: 'Volumes and Pods per node, surge upgrades, and load balancers.' },
     ],
   },
 ]

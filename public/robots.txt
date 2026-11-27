@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dlebee.github.io/interactive-kubernetes-learning/sitemap.xml
