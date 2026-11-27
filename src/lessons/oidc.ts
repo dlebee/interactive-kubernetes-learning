@@ -121,12 +121,46 @@ spec:
         </ul>
       </div>
 
-      <h2 id="oidc-vault"><span class="step">5</span>An example that works anywhere: Vault</h2>
-      <p>No cloud needed. <strong>HashiCorp Vault</strong>, or its open-source fork <strong>OpenBao</strong>, is a
-      secret store you can run on any cloud, on-prem or on a laptop. Its <code>jwt</code> auth method trusts an OIDC
-      issuer, so your Pods log in to it with their ServiceAccount token, and Vault hands out the database password.
-      The one secret the Pod would normally need, the one to open Vault, simply doesn't exist.</p>
-      <p>On the Vault side, trust the cluster, and say which ServiceAccount may read what:</p>
+      <h2 id="oidc-elsewhere"><span class="step">5</span>Where you'll meet it</h2>
+      <table class="simple">
+        <thead><tr><th>Where</th><th>Called</th><th>How</th></tr></thead>
+        <tbody>
+          <tr><td>Azure (AKS)</td><td>Microsoft Entra Workload ID</td><td>OIDC issuer + federated credential. See
+          <a href="#/aks-workload-id">the AKS page</a>.</td></tr>
+          <tr><td>AWS (EKS)</td><td>EKS Pod Identity, or IRSA</td><td>Pod Identity uses an agent on each node, with no
+          OIDC setup. IRSA ("IAM roles for service accounts") uses the cluster's OIDC issuer.</td></tr>
+          <tr><td>Google Cloud (GKE)</td><td>Workload Identity Federation for GKE</td><td>Built in: a ServiceAccount
+          maps to Google Cloud permissions.</td></tr>
+          <tr><td>Any cluster</td><td>Workload identity federation</td><td>Publish the issuer, and add it as a
+          trusted identity provider in Azure, AWS or Google Cloud like any other.</td></tr>
+          <tr><td>Vault / OpenBao</td><td>JWT auth method</td><td>Any environment: see <a href="#/oidc-vault">the Vault example</a>.</td></tr>
+        </tbody>
+      </table>
+      <p>And the reverse works too: your cluster can trust <em>other</em> issuers, so a
+      <a href="#/oidc-github">GitHub Actions workflow can deploy with no stored kubeconfig</a>.</p>
+      <p>See ${A('https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/#service-account-issuer-discovery', 'ServiceAccount issuer discovery')},
+      ${A('https://kubernetes.io/docs/concepts/storage/projected-volumes/#serviceaccounttoken', 'projected ServiceAccount tokens')} and
+      ${A('https://openid.net/developers/how-connect-works/', 'how OpenID Connect works')}.</p>
+      <p>Next: a worked example that runs anywhere, with Vault.</p>
+    `
+    return oidcAnim($(root, '#lab-oidc'), GENERIC)
+  },
+}
+
+export const oidcVault: Lesson = {
+  id: 'oidc-vault',
+  title: 'Example: Vault / OpenBao',
+  render(root) {
+    root.innerHTML = `
+      <span class="eyebrow">Advanced topics · Cluster as an OAuth2 issuer</span>
+      <h1>Secret-less <span class="grad-text">Vault</span> login</h1>
+      <p class="lead">No cloud needed. <strong>HashiCorp Vault</strong>, or its open-source fork <strong>OpenBao</strong>,
+      is a secret store you can run on any cloud, on-prem or on a laptop. Its <code>jwt</code> auth method trusts an
+      <a href="#/oidc-issuer">OIDC issuer</a>, so your Pods log in with their ServiceAccount token, and Vault hands out
+      the database password. The one secret a Pod would normally need, the one to open Vault, simply doesn't exist.</p>
+
+      <h2 id="vault-trust"><span class="step">1</span>Vault trusts the cluster</h2>
+      <p>Point Vault at the cluster's issuer, and say which ServiceAccount may read what:</p>
       <pre class="code">$ vault auth enable jwt
 $ vault write auth/jwt/config \\
     <span class="hl">oidc_discovery_url=https://oidc.example.com/prod</span> \\
@@ -138,24 +172,69 @@ $ vault write auth/jwt/role/billing \\
     <span class="hl">bound_subject=system:serviceaccount:team-a:billing</span> \\
     token_policies=billing-read \\
     token_ttl=1h</pre>
-      <p>The Pod mounts a token with <code>audience: vault.example.com</code>, exactly like the YAML in step 4, and
-      trades it in:</p>
-      <pre class="code">$ vault write auth/jwt/login role=billing jwt=@/var/run/secrets/cloud/token
+
+      <h2 id="vault-pod"><span class="step">2</span>The Pod gets a token for Vault</h2>
+      <p>A projected token, with Vault as its audience:</p>
+      <pre>apiVersion: v1
+kind: Pod
+metadata:
+  name: billing
+  namespace: team-a
+spec:
+  serviceAccountName: billing           <span class="cm"># matches bound_subject</span>
+  containers:
+    - name: billing
+      image: ghcr.io/example/billing:2.1.0
+      volumeMounts:
+        - name: vault-token
+          mountPath: /var/run/secrets/vault
+          readOnly: true
+  volumes:
+    - name: vault-token
+      projected:
+        sources:
+          - serviceAccountToken:
+              path: token
+              <span class="hl">audience: vault.example.com</span>   <span class="cm"># matches bound_audiences</span>
+              expirationSeconds: 3600</pre>
+
+      <h2 id="vault-login"><span class="step">3</span>Trade it in</h2>
+      <p>From inside the Pod:</p>
+      <pre class="code">$ vault write auth/jwt/login role=billing jwt=@/var/run/secrets/vault/token
 Key                  Value
 ---                  -----
 token                hvs.CAESIJ...
 token_policies       ["billing-read" "default"]
 $ vault kv get -field=password secret/billing/db
 s3cr3t-from-vault</pre>
-      <p>Same four checks as the animation: Vault fetches the cluster's keys from the issuer URL, then checks
+      <p>Same four checks as in <a href="#/oidc-issuer#oidc-flow">the animation</a>: Vault fetches the cluster's keys from the issuer URL, then checks
       signature, issuer, subject and audience. Move the cluster to another cloud, and nothing changes but the issuer
       URL.</p>
+      <div class="callout tip">
+        <span class="callout-title">In real apps</span>
+        Nobody types these commands in production: the Vault Agent sidecar, the Vault Secrets Operator, or a Vault
+        client library does the login and renewal for you, using the same token file.
+      </div>
+      <p>See ${A('https://developer.hashicorp.com/vault/docs/auth/jwt/oidc-providers/kubernetes', 'Vault with Kubernetes as the OIDC provider')}
+      and ${A('https://openbao.org/docs/auth/jwt/', 'OpenBao\'s JWT auth')}.</p>
+      <p>Next: the other way round, with your cluster trusting GitHub.</p>
+    `
+  },
+}
 
-      <h2 id="oidc-github"><span class="step">6</span>The other way round: trusting GitHub</h2>
-      <p>Could a Pod sign in to GitHub with its token? No: GitHub is an issuer, but it doesn't accept other issuers'
-      tokens. The <strong>mirror image</strong> works, though, and it's very useful. GitHub Actions is an OIDC issuer
-      too, and since Kubernetes 1.34 the API server can trust outside issuers. So a workflow can deploy to your
-      cluster with <strong>no kubeconfig stored in GitHub</strong>.</p>
+export const oidcGithub: Lesson = {
+  id: 'oidc-github',
+  title: 'Example: GitHub Actions',
+  render(root) {
+    root.innerHTML = `
+      <span class="eyebrow">Advanced topics · Cluster as an OAuth2 issuer</span>
+      <h1>Deploying from <span class="grad-text">GitHub</span>, no kubeconfig</h1>
+      <p class="lead">Could a Pod sign in to GitHub with its token? No: GitHub is an issuer, but it doesn't accept other
+      issuers' tokens. The <strong>mirror image</strong> works, though, and it's very useful. GitHub Actions is an OIDC
+      issuer too, and since Kubernetes 1.34 the API server can trust outside issuers. So a workflow can deploy to
+      your cluster with <strong>no kubeconfig stored in GitHub</strong>.</p>
+
+      <h2 id="gh-trust"><span class="step">1</span>The cluster trusts GitHub</h2>
       <p>Tell the API server to accept GitHub's tokens, but only from one repository's main branch. It reads this file,
       passed with <code>--authentication-config</code>:</p>
       <pre>apiVersion: apiserver.config.k8s.io/v1
@@ -171,9 +250,11 @@ jwt:
     claimMappings:
       username:
         <span class="hl">expression: '"github:" + claims.repository'</span>   <span class="cm"># becomes "github:example/shop"</span></pre>
-      <p>The cluster checks GitHub's tokens exactly as a cloud checks yours: it fetches GitHub's public keys and
-      checks signature, issuer, audience, and your rules. The signed-in user then gets permissions through
-      <a href="#/rbac">RBAC</a>, like anyone else:</p>
+      <p>The cluster checks GitHub's tokens exactly as a cloud checks <a href="#/oidc-issuer#oidc-flow">yours</a>:
+      it fetches GitHub's public keys and checks signature, issuer, audience, and your rules.</p>
+
+      <h2 id="gh-rbac"><span class="step">2</span>Permissions for the workflow</h2>
+      <p>The signed-in user gets permissions through <a href="#/rbac">RBAC</a>, like anyone else:</p>
       <pre>apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
@@ -187,6 +268,8 @@ roleRef:
   kind: ClusterRole
   name: edit                              <span class="cm"># built-in: manage most things in one namespace</span>
   apiGroup: rbac.authorization.k8s.io</pre>
+
+      <h2 id="gh-workflow"><span class="step">3</span>The workflow</h2>
       <p>In the workflow, <code>id-token: write</code> lets the job ask GitHub for a token, with the cluster as its
       audience:</p>
       <pre>name: deploy
@@ -211,31 +294,10 @@ jobs:
             --token="$TOKEN" apply -n shop -f k8s/</pre>
       <p>The token lasts minutes and only works from that branch, so there's nothing long-lived to steal. On a managed
       cluster, check whether you can add an outside identity provider: EKS and AKS both offer it, for example.</p>
-
-      <h2 id="oidc-elsewhere"><span class="step">7</span>Where you'll meet it</h2>
-      <table class="simple">
-        <thead><tr><th>Where</th><th>Called</th><th>How</th></tr></thead>
-        <tbody>
-          <tr><td>Azure (AKS)</td><td>Microsoft Entra Workload ID</td><td>OIDC issuer + federated credential. See
-          <a href="#/aks-workload-id">the AKS page</a>.</td></tr>
-          <tr><td>AWS (EKS)</td><td>EKS Pod Identity, or IRSA</td><td>Pod Identity uses an agent on each node, with no
-          OIDC setup. IRSA ("IAM roles for service accounts") uses the cluster's OIDC issuer.</td></tr>
-          <tr><td>Google Cloud (GKE)</td><td>Workload Identity Federation for GKE</td><td>Built in: a ServiceAccount
-          maps to Google Cloud permissions.</td></tr>
-          <tr><td>Any cluster</td><td>Workload identity federation</td><td>Publish the issuer, and add it as a
-          trusted identity provider in Azure, AWS or Google Cloud like any other.</td></tr>
-          <tr><td>Vault / OpenBao</td><td>JWT auth method</td><td>Any environment, as in <a href="#/oidc-issuer#oidc-vault">step 5</a>.</td></tr>
-        </tbody>
-      </table>
-      <p>See ${A('https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/#service-account-issuer-discovery', 'ServiceAccount issuer discovery')},
-      ${A('https://kubernetes.io/docs/concepts/storage/projected-volumes/#serviceaccounttoken', 'projected ServiceAccount tokens')} and
-      ${A('https://openid.net/developers/how-connect-works/', 'how OpenID Connect works')},
-      ${A('https://developer.hashicorp.com/vault/docs/auth/jwt/oidc-providers/kubernetes', 'Vault with Kubernetes as the OIDC provider')},
-      ${A('https://kubernetes.io/docs/reference/access-authn-authz/authentication/#using-authentication-configuration', 'trusting an outside issuer')} and
-      ${A('https://docs.github.com/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect', 'GitHub Actions OIDC')}.</p>
+      <p>See ${A('https://kubernetes.io/docs/reference/access-authn-authz/authentication/#using-authentication-configuration', 'trusting an outside issuer')}
+      and ${A('https://docs.github.com/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect', 'GitHub Actions OIDC')}.</p>
       <p>Next: add-ons.</p>
     `
-    return oidcAnim($(root, '#lab-oidc'), GENERIC)
   },
 }
 

@@ -48,7 +48,7 @@ import { hpa, vpa } from './autoscaling.ts'
 import { taints } from './taints.ts'
 import { aksZones, aksDisks, aksNetwork, aksWorkloadId } from './aks.ts'
 import { doks } from './doks.ts'
-import { oidcIssuer } from './oidc.ts'
+import { oidcIssuer, oidcVault, oidcGithub } from './oidc.ts'
 
 /**
  * The sidebar, and the order of the course. To add a lesson: write it in
@@ -172,7 +172,15 @@ export const nav: NavSection[] = [
         ],
       },
       { title: 'Admission webhooks', lesson: webhooks, blurb: 'Changing or refusing objects before they are saved.' },
-      { title: 'Cluster as an OAuth2 issuer', lesson: oidcIssuer, blurb: 'OIDC federation: clouds and other services trust your cluster\'s tokens, so Pods need no stored secret.' },
+      {
+        title: 'Cluster as an OAuth2 issuer',
+        lesson: oidcIssuer,
+        blurb: 'OIDC federation: clouds and other services trust your cluster\'s tokens, so Pods need no stored secret.',
+        children: [
+          { title: 'Example: Vault / OpenBao', lesson: oidcVault, blurb: 'Pods log in to Vault with their token, in any environment.' },
+          { title: 'Example: GitHub Actions', lesson: oidcGithub, blurb: 'The other way round: deploy from GitHub with no stored kubeconfig.' },
+        ],
+      },
       {
         title: 'Add-ons',
         lesson: addons,
