@@ -46,7 +46,7 @@ import { styleGuide } from './styleguide.ts'
 import { securityContext } from './seccontext.ts'
 import { hpa, vpa } from './autoscaling.ts'
 import { taints } from './taints.ts'
-import { aksZones, aksDisks, aksNetwork } from './aks.ts'
+import { aksZones, aksDisks, aksNetwork, aksWorkloadId } from './aks.ts'
 import { doks } from './doks.ts'
 import { oidcIssuer } from './oidc.ts'
 
@@ -172,7 +172,7 @@ export const nav: NavSection[] = [
         ],
       },
       { title: 'Admission webhooks', lesson: webhooks, blurb: 'Changing or refusing objects before they are saved.' },
-      { title: 'Workload identity federation', lesson: oidcIssuer, blurb: 'The cluster as an OIDC issuer: Pods sign in to Entra ID, AWS or Google with no stored secret.' },
+      { title: 'Workload identity federation', lesson: oidcIssuer, blurb: 'The cluster as an OIDC issuer, so Pods sign in to clouds and other services with no stored secret.' },
       {
         title: 'Add-ons',
         lesson: addons,
@@ -230,6 +230,7 @@ export const nav: NavSection[] = [
           { title: 'Zones & disks', lesson: aksZones, blurb: 'Availability zones, and LRS vs. ZRS disks.' },
           { title: 'Disk speed & node sizes', lesson: aksDisks, blurb: 'IOPS, VM limits, disks per node, and picking a size.' },
           { title: 'IPs & DNS', lesson: aksNetwork, blurb: 'DNS labels for public IPs, and running out of addresses.' },
+          { title: 'Workload ID', lesson: aksWorkloadId, blurb: 'Pods signing in to Azure with no stored secret, through Entra ID.' },
         ],
       },
       { title: 'DigitalOcean (DOKS)', lesson: doks, blurb: 'Volumes and Pods per node, surge upgrades, and load balancers.' },

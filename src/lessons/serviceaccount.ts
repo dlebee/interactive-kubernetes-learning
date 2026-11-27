@@ -73,7 +73,7 @@ metadata:
       </div>
       <blockquote>
         On a cloud, a ServiceAccount can also be linked to a cloud identity, so a Pod can reach cloud services like a
-        storage account without any stored password. On AKS this is called <strong>Workload Identity</strong>: see
+        storage account without any stored password. This is called
         <a href="#/oidc-issuer">workload identity federation</a>.
       </blockquote>
       <p>Next: RBAC, deciding what an identity is allowed to do.</p>

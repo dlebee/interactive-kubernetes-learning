@@ -1,6 +1,7 @@
 import type { Lesson } from './types.ts'
 import { $ } from '../ui/dom.ts'
 import { autoplay, caption, status } from '../ui/anim.ts'
+import { oidcAnim } from './oidc.ts'
 
 const MS = (path: string, text: string) =>
   `<a href="https://learn.microsoft.com/en-us/azure/${path}" target="_blank" rel="noopener">${text}</a>`
@@ -460,7 +461,7 @@ spec:
       </ul>
       <p>See ${MS('aks/static-ip', 'static IPs and DNS labels')} and
       ${MS('aks/concepts-network-ip-address-planning', 'IP address planning')}.</p>
-      <p>Next: the same questions on DigitalOcean.</p>
+      <p>Next: letting Pods sign in to Azure with no stored secret.</p>
     `
     const stopA = dnsAnim($(root, '#lab-dns'))
     const stopB = ipAnim($(root, '#lab-ips'))
@@ -554,4 +555,119 @@ function ipAnim(lab: HTMLElement): () => void {
     caption(lab, 'Twenty nodes, each able to run 250 Pods, and the subnet is still mostly empty.')
     await pause(3600)
   })
+}
+
+/* ------------------------------------------------------------------ */
+/* Microsoft Entra Workload ID                                         */
+/* ------------------------------------------------------------------ */
+
+export const aksWorkloadId: Lesson = {
+  id: 'aks-workload-id',
+  title: 'AKS: Workload ID',
+  render(root) {
+    root.innerHTML = `
+      <span class="eyebrow">Cloud providers · Azure</span>
+      <h1>Workload ID on <span class="grad-text">AKS</span></h1>
+      <p class="lead"><strong>Microsoft Entra Workload ID</strong> is Azure's take on
+      <a href="#/oidc-issuer">workload identity federation</a>: AKS publishes the cluster's OIDC issuer, Entra ID
+      trusts it, and a Pod trades its ServiceAccount token for an Azure token. No client secret anywhere.</p>
+
+      <h2 id="wi-flow"><span class="step">1</span>The exchange, with Azure names</h2>
+      <section class="lab" id="lab-wi">
+        <div class="lab-head"><span class="badge">WATCH</span><strong>A Pod signs in to Entra ID</strong>
+          <span class="chip" style="margin-left:auto" data-k="status"></span>
+        </div>
+        <div class="lab-body">
+          <svg class="viz" viewBox="0 0 660 270" role="img" aria-label="The billing Pod sends its ServiceAccount token to Microsoft Entra ID. Entra ID fetches the cluster's public keys from the AKS issuer URL, checks the token, and returns an Azure access token. The Pod then reads a secret from Key Vault."></svg>
+          <p class="viz-caption" data-k="caption" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <h2 id="wi-enable"><span class="step">2</span>Turn it on</h2>
+      <p>Two features: the OIDC issuer, and a <a href="#/webhooks">mutating webhook</a> that wires labelled Pods up.</p>
+      <pre class="code">$ az aks update -g rg-prod -n prod --enable-oidc-issuer --enable-workload-identity
+
+$ az aks show -g rg-prod -n prod --query oidcIssuerProfile.issuerUrl -o tsv
+https://eastus.oic.prod-aks.azure.com/&lt;tenant-id&gt;/&lt;guid&gt;/</pre>
+
+      <h2 id="wi-trust"><span class="step">3</span>An identity, and the trust</h2>
+      <p>Create a user-assigned managed identity, give it access to what the Pod needs (here, reading Key Vault
+      secrets), and add a <strong>federated credential</strong>: the trust. Its subject must match the ServiceAccount
+      exactly, and its audience is always <code>api://AzureADTokenExchange</code>:</p>
+      <pre class="code">$ az identity create -g rg-prod -n billing-id
+$ az role assignment create --assignee "$BILLING_ID_PRINCIPAL_ID" \\
+    --role "Key Vault Secrets User" --scope "$KEY_VAULT_ID"
+$ az identity federated-credential create -g rg-prod --identity-name billing-id --name prod-team-a-billing \\
+    --issuer "$ISSUER_URL" \\
+    <span class="hl">--subject system:serviceaccount:team-a:billing</span> \\
+    --audience api://AzureADTokenExchange</pre>
+
+      <h2 id="wi-pod"><span class="step">4</span>The ServiceAccount and the Pods</h2>
+      <p>Point the ServiceAccount at the identity's <strong>client ID</strong>, and label the Pods that should use it:</p>
+      <pre>apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: billing
+  namespace: team-a
+  annotations:
+    <span class="hl">azure.workload.identity/client-id: "00000000-0000-0000-0000-000000000000"</span>  <span class="cm"># billing-id's client ID</span>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing
+  namespace: team-a
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: billing
+  template:
+    metadata:
+      labels:
+        app: billing
+        <span class="hl">azure.workload.identity/use: "true"</span>   <span class="cm"># the webhook only touches labelled Pods</span>
+    spec:
+      serviceAccountName: billing
+      containers:
+        - name: billing
+          image: ghcr.io/example/billing:2.1.0</pre>
+      <p>The webhook then adds, to each labelled Pod:</p>
+      <table class="simple">
+        <thead><tr><th>Added</th><th>For</th></tr></thead>
+        <tbody>
+          <tr><td>A projected token at <code>/var/run/secrets/azure/tokens/azure-identity-token</code></td><td>The token to trade in, with audience <code>api://AzureADTokenExchange</code>.</td></tr>
+          <tr><td><code>AZURE_FEDERATED_TOKEN_FILE</code></td><td>Where that token is.</td></tr>
+          <tr><td><code>AZURE_CLIENT_ID</code>, <code>AZURE_TENANT_ID</code></td><td>Which identity to become, in which tenant.</td></tr>
+          <tr><td><code>AZURE_AUTHORITY_HOST</code></td><td>Where Entra ID is.</td></tr>
+        </tbody>
+      </table>
+      <p>The Azure SDKs' <code>DefaultAzureCredential</code> reads those on its own, so the app's code needs no
+      secret and no special setup.</p>
+
+      <div class="callout warn">
+        <span class="callout-title">Things that catch people</span>
+        <ul>
+          <li><strong>One identity holds at most 20 federated credentials.</strong> Many clusters or namespaces
+          sharing one identity can hit it.</li>
+          <li><strong>The OIDC issuer can't be turned off</strong> once it's on.</li>
+          <li><strong>A new cluster has a new issuer URL,</strong> so it needs its own federated credentials.</li>
+          <li><strong>A new federated credential takes a few seconds to work.</strong> Restart a Pod that started too
+          early.</li>
+          <li><strong>The label goes on the Pod</strong> (the template), not on the Deployment. Without it, nothing is
+          injected.</li>
+        </ul>
+      </div>
+      <p>See ${MS('aks/workload-identity-overview', 'Workload ID on AKS')} and
+      ${MS('aks/workload-identity-deploy-cluster', 'deploying it step by step')}.</p>
+      <p>Next: the same questions on DigitalOcean.</p>
+    `
+    return oidcAnim($(root, '#lab-wi'), {
+      idp: 'Microsoft Entra ID',
+      store: 'Key Vault',
+      secret: 'db-password',
+      aud: 'api://AzureADTokenExchange',
+      intro: 'The Pod has no Azure password. It only has its ServiceAccount token, signed by the AKS cluster.',
+    })
+  },
 }
