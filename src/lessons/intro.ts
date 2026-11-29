@@ -27,8 +27,10 @@ export const intro: Lesson = {
         Learning containers is outside the scope of this site. It assumes you already know what a
         <strong>container</strong> and an <strong>image</strong> are, and that you're familiar with Docker or another
         container runtime: running an image, passing environment variables, mapping ports and mounting volumes.
-        New to containers? Work through the official
-        <a href="https://docs.docker.com/get-started/" target="_blank" rel="noopener">Docker getting-started guide</a> first.
+        New to containers? Start with
+        <a href="https://dlebee.github.io/interactive-docker-learning/" target="_blank" rel="noopener">Interactive Docker
+        Learning</a>, the companion course in the same style, or the official
+        <a href="https://docs.docker.com/get-started/" target="_blank" rel="noopener">Docker getting-started guide</a>.
       </div>
 
       <p>Kubernetes manages containers; it doesn't replace them. Everything you already know (immutable images,
