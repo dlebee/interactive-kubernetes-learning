@@ -19,7 +19,9 @@ export const home: Lesson = {
       with. There's nothing to install and no real cluster needed: the labs are simulated in your browser.</p>
 
       <p><strong>Prerequisite:</strong> you should already know what containers and images are, and be comfortable with
-      Docker or another container runtime. Containers themselves aren't covered here.</p>
+      Docker or another container runtime. Containers themselves aren't covered here: if they're new to you, start with
+      <a href="https://dlebee.github.io/interactive-docker-learning/" target="_blank" rel="noopener">Interactive Docker
+      Learning</a>, the companion course in the same style.</p>
 
       <p>Start with <a href="#/intro">Why Kubernetes?</a>, or jump to any topic below.</p>
 
